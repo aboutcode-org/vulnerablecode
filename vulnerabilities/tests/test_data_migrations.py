@@ -21,6 +21,7 @@ from univers.version_range import VersionRange
 
 from vulnerabilities import severity_systems
 from vulnerabilities.importer import AdvisoryData
+from vulnerabilities.importer import AdvisoryStatus
 from vulnerabilities.importer import AffectedPackage
 from vulnerabilities.importer import Reference
 from vulnerabilities.models import AdvisorySeverity
@@ -1429,3 +1430,60 @@ class TestCleanAdvisorySeverityMigration(TestMigrations):
             self.advisory1.unique_content_id,
             "eb1fcf2bd7383f05a30439ea6c1cb32f261d3327faa0f17de108e75fd8758bed",
         )
+
+
+class TestRemoveRubygemOsvdbAliasesMigration(TestMigrations):
+    app_name = "vulnerabilities"
+    migrate_from = "0147_alter_packagev2_id"
+    migrate_to = "0148_remove_rubygem_osvdb_aliases"
+
+    def setUpBeforeMigration(self, apps):
+        AdvisoryV2 = apps.get_model("vulnerabilities", "AdvisoryV2")
+        AdvisoryAlias = apps.get_model("vulnerabilities", "AdvisoryAlias")
+
+        self.ruby_advisory = AdvisoryV2.objects.create(
+            unique_content_id="ruby_content_id_with_osvdb_alias",
+            url="https://github.com/rubysec/ruby-advisory-db",
+            summary="Arabic Prawn remote command injection",
+            advisory_id="gems/Arabic-Prawn/CVE-2014-2322",
+            avid="ruby_importer_v2/gems/Arabic-Prawn/CVE-2014-2322",
+            datasource_id="ruby_importer_v2",
+            pipeline_id="ruby_importer_v2",
+            # a non-default status, which is also part of the content id
+            status=AdvisoryStatus.MODIFIED,
+        )
+        for alias in ["CVE-2014-2322", "GHSA-hgmw-x865-hf9x", "OSV-104365"]:
+            self.ruby_advisory.aliases.add(AdvisoryAlias.objects.create(alias=alias))
+
+        self.oss_fuzz_advisory = AdvisoryV2.objects.create(
+            unique_content_id="oss_fuzz_content_id",
+            url="https://osv.dev/vulnerability/OSV-2020-111",
+            summary="OSS-Fuzz advisory with a genuine OSV.dev identifier",
+            advisory_id="OSV-2020-111",
+            avid="oss_fuzz_importer_v2/OSV-2020-111",
+            datasource_id="oss_fuzz_importer_v2",
+            pipeline_id="oss_fuzz_importer_v2",
+        )
+        self.oss_fuzz_advisory.aliases.add(AdvisoryAlias.objects.create(alias="OSV-2020-111"))
+
+    def test_osvdb_derived_alias_is_removed(self):
+        AdvisoryAlias = self.apps.get_model("vulnerabilities", "AdvisoryAlias")
+        self.assertFalse(AdvisoryAlias.objects.filter(alias="OSV-104365").exists())
+
+    def test_other_aliases_are_kept(self):
+        AdvisoryV2 = self.apps.get_model("vulnerabilities", "AdvisoryV2")
+        ruby_advisory = AdvisoryV2.objects.get(id=self.ruby_advisory.id)
+        oss_fuzz_advisory = AdvisoryV2.objects.get(id=self.oss_fuzz_advisory.id)
+        self.assertEqual(
+            sorted(ruby_advisory.aliases.values_list("alias", flat=True)),
+            ["CVE-2014-2322", "GHSA-hgmw-x865-hf9x"],
+        )
+        self.assertEqual(
+            list(oss_fuzz_advisory.aliases.values_list("alias", flat=True)), ["OSV-2020-111"]
+        )
+
+    def test_content_id_recomputed_only_for_updated_advisory(self):
+        ruby_advisory = AdvisoryV2.objects.get(id=self.ruby_advisory.id)
+        oss_fuzz_advisory = AdvisoryV2.objects.get(id=self.oss_fuzz_advisory.id)
+        self.assertEqual(ruby_advisory.unique_content_id, compute_content_id_v2(ruby_advisory))
+        self.assertEqual(oss_fuzz_advisory.unique_content_id, "oss_fuzz_content_id")

@@ -227,6 +227,42 @@ def test_get_or_create_advisory_aliases(advisory_aliases):
 
 
 @pytest.mark.django_db
+def test_get_or_create_advisory_aliases_skips_overlong_alias():
+    # Real OSV alias from GHSA-599h-8wpj-75xj (61 chars, over the 50-char column)
+    long_alias = "SNYK-GOLANG-GITHUBCOMTYKTECHNOLOGIESTYKIDENTITYBROKER-1089720"
+    assert len(long_alias) > 50
+    aliases = get_or_create_advisory_aliases(["CVE-2021-23365", long_alias])
+    assert [alias_obj.alias for alias_obj in aliases] == ["CVE-2021-23365"]
+    assert not AdvisoryAlias.objects.filter(alias=long_alias).exists()
+
+
+@pytest.mark.django_db
+def test_insert_advisory_v2_with_overlong_alias():
+    # GHSA-599h-8wpj-75xj carries a 61-char SNYK alias; the advisory must
+    # still import with its other aliases instead of failing the insert.
+    advisory = AdvisoryDataV2(
+        advisory_id="GHSA-599h-8wpj-75xj",
+        aliases=[
+            "CVE-2021-23365",
+            "GO-2022-0906",
+            "SNYK-GOLANG-GITHUBCOMTYKTECHNOLOGIESTYKIDENTITYBROKER-1089720",
+        ],
+        summary="Authentication Bypass in tyk-identity-broker",
+        references=[],
+        url="https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/08/GHSA-599h-8wpj-75xj/GHSA-599h-8wpj-75xj.json",
+    )
+    obj = insert_advisory_v2(
+        advisory=advisory,
+        pipeline_id="test_pipeline_v2",
+        logger=TestLogger().write,
+        datasource_id="test",
+    )
+    assert obj is not None
+    stored_aliases = sorted(a.alias for a in obj.aliases.all())
+    assert stored_aliases == ["CVE-2021-23365", "GO-2022-0906"]
+
+
+@pytest.mark.django_db
 def test_get_or_create_advisory_references(advisory_references):
     refs = get_or_create_advisory_references(advisory_references)
     assert len(refs) == len(advisory_references)

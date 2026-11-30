@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false  # do not keep the token around
 
       - name: Fail on known vulnerabilities
-        uses: aboutcode-org/scancode-action@76777db8400d719de67ba3e465c5881037b45cb9  # v0.1
+        uses: Samk1710/scancode-action@9bada4c56e4b046a88ee441c925df5d11679c571  # temporary test for vcio config issue
         with:
           pipelines: "inspect_packages:StaticResolver,find_vulnerabilities"
           check-compliance: true

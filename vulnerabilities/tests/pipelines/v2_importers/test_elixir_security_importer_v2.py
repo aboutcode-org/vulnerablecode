@@ -132,12 +132,14 @@ def mock_vcs_response_no_versions(tmp_path):
     return mock
 
 
-def test_collect_advisories_skips_empty_version_range(
+def test_collect_advisories_keeps_package_with_wildcard_range(
     mock_vcs_response_no_versions,
 ):
-    """An advisory with no patched/unaffected versions must not mint an
-    empty range: 'vers:hex/' is rejected by VersionRange.from_string and
-    the affected package would be dropped on round-trip."""
+    """An advisory with no patched/unaffected versions means no fix is
+    known and no version is known unaffected, so every version is affected:
+    keep the package with the wildcard range 'vers:hex/*'. An empty range
+    ('vers:hex/') is rejected by VersionRange.from_string and the affected
+    package would be dropped on round-trip."""
     with patch(
         "vulnerabilities.pipelines.v2_importers.elixir_security_importer.fetch_via_vcs"
     ) as mock:
@@ -147,9 +149,13 @@ def test_collect_advisories_skips_empty_version_range(
         advisories = list(importer.collect_advisories())
 
     assert len(advisories) == 1
-    assert advisories[0].affected_packages == []
-    # The advisory itself is still recorded, with no invalid range string
-    assert "vers:hex/" not in str(advisories[0].to_dict())
+    assert len(advisories[0].affected_packages) == 1
+    assert str(advisories[0].affected_packages[0].affected_version_range) == "vers:hex/*"
+    # No bare empty range string anywhere in the serialised advisory
+    assert "'vers:hex/'" not in str(advisories[0].to_dict())
+    round_tripped = AdvisoryDataV2.from_dict(advisories[0].to_dict())
+    assert len(round_tripped.affected_packages) == 1
+    assert str(round_tripped.affected_packages[0].affected_version_range) == "vers:hex/*"
 
 
 def test_collect_advisories_keeps_one_sided_versions(tmp_path):

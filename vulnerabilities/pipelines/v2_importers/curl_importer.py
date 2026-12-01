@@ -18,7 +18,7 @@ from vulnerabilities.importer import AffectedPackageV2
 from vulnerabilities.importer import ReferenceV2
 from vulnerabilities.importer import VulnerabilitySeverity
 from vulnerabilities.pipelines import VulnerableCodeBaseImporterPipelineV2
-from vulnerabilities.severity_systems import SCORING_SYSTEMS
+from vulnerabilities.severity_systems import GENERIC
 from vulnerabilities.utils import fetch_response
 from vulnerabilities.utils import get_cwe_id
 from vulnerabilities.utils import get_item
@@ -101,8 +101,10 @@ def parse_curl_advisory(raw_data) -> AdvisoryDataV2:
         references.append(ReferenceV2(url=www_url))
     if issue_url:
         references.append(ReferenceV2(url=issue_url))
+    # curl rates issues on its own Low/Medium/High/Critical scale, not with CVSS:
+    # https://curl.se/dev/vuln-disclosure.html#severity-levels
     severity = VulnerabilitySeverity(
-        system=SCORING_SYSTEMS["cvssv3.1"], value=database_specific.get("severity", ""), url=www_url
+        system=GENERIC, value=database_specific.get("severity", ""), url=www_url
     )
 
     published = raw_data.get("published", "")

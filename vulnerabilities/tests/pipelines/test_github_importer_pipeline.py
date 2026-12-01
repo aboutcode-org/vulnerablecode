@@ -56,6 +56,43 @@ def test_process_response_github_importer(pkg_type, regen=REGEN):
     assert result == expected
 
 
+def test_collect_advisories_includes_golang_ecosystem():
+    with open(TEST_DATA / "golang.json") as f:
+        golang_response = json.load(f)
+
+    queried_ecosystems = []
+    golang_pages = [golang_response]
+
+    def fake_fetch(graphql_query):
+        query = graphql_query["query"]
+        for ecosystem in GitHubAPIImporterPipeline.package_type_by_github_ecosystem:
+            if f"ecosystem: {ecosystem}" in query:
+                queried_ecosystems.append(ecosystem)
+                if ecosystem == "GO" and golang_pages:
+                    return golang_pages.pop()
+        return {
+            "data": {
+                "securityVulnerabilities": {
+                    "edges": [],
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                }
+            }
+        }
+
+    with mock.patch(
+        "vulnerabilities.pipelines.github_importer.utils.fetch_github_graphql_query",
+        side_effect=fake_fetch,
+    ):
+        advisories = list(GitHubAPIImporterPipeline().collect_advisories())
+
+    assert "GO" in queried_ecosystems
+    golang_packages = [
+        affected.package for advisory in advisories for affected in advisory.affected_packages
+    ]
+    assert golang_packages
+    assert all(package.type == "golang" for package in golang_packages)
+
+
 def test_process_response_with_empty_vulnaribilities():
     logger = TestLogger()
     list(

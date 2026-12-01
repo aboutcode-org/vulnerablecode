@@ -34,13 +34,13 @@ jobs:
           persist-credentials: false  # do not keep the token around
 
       - name: Fail on known vulnerabilities
-        uses: Samk1710/scancode-action@9bada4c56e4b046a88ee441c925df5d11679c571  # temporary test for vcio config issue
+        uses: aboutcode-org/scancode-action@9e6268bf4cd2415504890c605b3061e4db16781a  
         with:
           pipelines: "inspect_packages:StaticResolver,find_vulnerabilities"
           check-compliance: true
           compliance-fail-on-vulnerabilities: true
           outputs-archive-name: "vulnerablecode-scan"
-          scancodeio-image: "ghcr.io/aboutcode-org/scancode.io@sha256:c633f971499e59b841a44ce6822f337f6e5a7bc24baccf55c82ed93eb7c433c1"  # v38.1.0
+          scancodeio-image: "ghcr.io/aboutcode-org/scancode.io@sha256:1a7f26560b19fbcf02bf10b1b492128718474ab3202f7b552dacf98d806a6abd"  # v38.4.0
         env:
           VULNERABLECODE_URL: https://public.vulnerablecode.io/
           VULNERABLECODE_API_KEY: ${{ secrets.VULNERABLECODE_API_KEY }}

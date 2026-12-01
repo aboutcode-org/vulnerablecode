@@ -16,6 +16,8 @@ from dateutil.parser import parse
 from fetchcode.vcs import fetch_via_vcs
 from packageurl import PackageURL
 from pytz import UTC
+from univers.gem import InvalidRequirementError
+from univers.version_constraint import VersionConstraint
 from univers.version_constraint import validate_comparators
 from univers.version_range import GemVersionRange
 
@@ -154,6 +156,114 @@ def parse_ruby_advisory(advisory_id, record, schema_type, advisory_url):
         )
 
 
+def parse_patched_version_range(patched_version):
+    """
+    Return a GemVersionRange for a ``patched_version`` spec.
+
+    A spec is a comma-separated conjunction of requirements, so intersect
+    its parts: keep the greatest lower bound and the smallest upper bound.
+    Parsing the whole spec at once is unreliable: ``GemVersionRange.from_native``
+    expands ``~> 2.0`` to ``>=2.0, <3`` and appends ``>=2.2.6.4``, so the
+    combined constraint list holds two ``>=`` lower bounds and
+    ``validate_comparators`` rejects it, and for other orderings it returns
+    a range with wrong membership. Intersecting the parts instead turns
+    ``"~> 2.0, >= 2.2.6.4"`` into ``>=2.2.6.4, <3``.
+
+    Raise ValueError when the spec cannot be parsed or the parts do not
+    intersect.
+    """
+    if not isinstance(patched_version, str) or not patched_version.strip():
+        raise ValueError(
+            f"Invalid VersionRange Constraints for patched_version: {patched_version!r}"
+        )
+
+    parts = [part.strip() for part in patched_version.split(",")]
+    if not all(parts):
+        raise ValueError(
+            f"Invalid VersionRange Constraints for patched_version: {patched_version!r}"
+        )
+
+    lower = None
+    upper = None
+    exact = None
+    exclusions = []
+    try:
+        for part in parts:
+            part_range = GemVersionRange.from_native(part)
+            for constraint in part_range.constraints:
+                comparator = constraint.comparator
+                version = constraint.version
+                if comparator in (">=", ">"):
+                    if (
+                        lower is None
+                        or version > lower[0]
+                        or (version == lower[0] and comparator == ">" and lower[1] == ">=")
+                    ):
+                        lower = (version, comparator)
+                elif comparator in ("<=", "<"):
+                    if (
+                        upper is None
+                        or version < upper[0]
+                        or (version == upper[0] and comparator == "<" and upper[1] == "<=")
+                    ):
+                        upper = (version, comparator)
+                elif comparator == "=":
+                    if exact is not None and exact != version:
+                        raise ValueError(
+                            f"Invalid VersionRange Constraints for patched_version: {patched_version!r}"
+                        )
+                    exact = version
+                elif comparator == "!=":
+                    exclusions.append(constraint)
+                elif comparator == "*":
+                    continue
+                else:
+                    raise ValueError(
+                        f"Invalid VersionRange Constraints for patched_version: {patched_version!r}"
+                    )
+    except (ValueError, InvalidRequirementError):
+        raise ValueError(
+            f"Invalid VersionRange Constraints for patched_version: {patched_version!r}"
+        )
+
+    if lower is not None and upper is not None:
+        if lower[0] > upper[0] or (lower[0] == upper[0] and (lower[1] == ">" or upper[1] == "<")):
+            raise ValueError(
+                f"Invalid VersionRange Constraints for patched_version: {patched_version!r}"
+            )
+
+    if exact is not None:
+        if lower is not None and (exact < lower[0] or (exact == lower[0] and lower[1] == ">")):
+            raise ValueError(
+                f"Invalid VersionRange Constraints for patched_version: {patched_version!r}"
+            )
+        if upper is not None and (exact > upper[0] or (exact == upper[0] and upper[1] == "<")):
+            raise ValueError(
+                f"Invalid VersionRange Constraints for patched_version: {patched_version!r}"
+            )
+        if any(exclusion.version == exact for exclusion in exclusions):
+            raise ValueError(
+                f"Invalid VersionRange Constraints for patched_version: {patched_version!r}"
+            )
+        constraints = [VersionConstraint(comparator="=", version=exact)]
+    else:
+        constraints = []
+        if lower is not None:
+            constraints.append(VersionConstraint(comparator=lower[1], version=lower[0]))
+        if upper is not None:
+            constraints.append(VersionConstraint(comparator=upper[1], version=upper[0]))
+        constraints.extend(exclusions)
+
+    if not constraints:
+        raise ValueError(
+            f"Invalid VersionRange Constraints for patched_version: {patched_version!r}"
+        )
+
+    version_range = GemVersionRange(constraints=constraints)
+    validate_comparators(version_range.constraints)
+    return version_range
+
+
 def get_affected_packages(record, purl):
     """
     Return AffectedPackage objects one for each affected_version_range and invert the safe_version_ranges
@@ -181,8 +291,7 @@ def get_affected_packages(record, purl):
 
     for patched_version in record.get("patched_versions", []):
         try:
-            fixed_version_range = GemVersionRange.from_native(patched_version)
-            validate_comparators(fixed_version_range.constraints)
+            fixed_version_range = parse_patched_version_range(patched_version)
             affected_packages.append(
                 AffectedPackageV2(
                     package=purl,

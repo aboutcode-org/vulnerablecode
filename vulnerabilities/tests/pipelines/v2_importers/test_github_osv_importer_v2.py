@@ -68,3 +68,47 @@ def test_collect_advisories_from_github_osv(monkeypatch, sample_osv_advisory):
     assert advisory.original_advisory_text.strip().startswith("{")
     assert advisory.affected_packages
     assert advisory.affected_packages[0].package.type == "pypi"
+
+
+@pytest.fixture
+def sample_go_osv_advisory(tmp_path: Path):
+    advisory_data = {
+        "id": "GHSA-golang-test-0001",
+        "summary": "Sample Go summary",
+        "details": "Sample Go details",
+        "aliases": ["CVE-2021-99998"],
+        "affected": [
+            {
+                "package": {"name": "github.com/moby/moby", "ecosystem": "Go"},
+                "ranges": [{"type": "SEMVER", "events": [{"introduced": "0"}, {"fixed": "1.3.3"}]}],
+                "versions": ["1.3.2"],
+            }
+        ],
+        "database_specific": {"cwe_ids": ["CWE-22"]},
+    }
+
+    advisory_dir = tmp_path / "advisories/github-reviewed/sample_go_project"
+    advisory_dir.mkdir(parents=True)
+
+    advisory_file = advisory_dir / "GHSA-golang-test-0001.json"
+    advisory_file.write_text(json.dumps(advisory_data, indent=2))
+
+    return tmp_path
+
+
+def test_collect_advisories_from_github_osv_golang(sample_go_osv_advisory):
+    class DummyVCSResponse:
+        dest_dir = str(sample_go_osv_advisory)
+
+        def delete(self):
+            pass
+
+    importer = GithubOSVImporterPipeline()
+    importer.vcs_response = DummyVCSResponse()
+
+    advisories = list(importer.collect_advisories())
+    assert len(advisories) == 1
+
+    advisory = advisories[0]
+    assert advisory.affected_packages
+    assert advisory.affected_packages[0].package.type == "golang"

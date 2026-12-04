@@ -50,6 +50,8 @@ from vulnerabilities.models import Weakness
 from vulnerabilities.pipes.risk_score import compute_advisory_risk_score
 from vulnerabilities.pipes.univers_utils import get_exact_purls_v2
 
+logger = logging.getLogger(__name__)
+
 
 def get_or_create_aliases(aliases: List) -> QuerySet:
     for alias in aliases:
@@ -61,7 +63,18 @@ def get_or_create_advisory_aliases(aliases: List[str]) -> List[AdvisoryAlias]:
     existing = AdvisoryAlias.objects.filter(alias__in=aliases)
     existing_aliases = {a.alias for a in existing}
 
-    to_create = [AdvisoryAlias(alias=alias) for alias in aliases if alias not in existing_aliases]
+    max_alias_length = AdvisoryAlias._meta.get_field("alias").max_length
+    to_create = []
+    for alias in aliases:
+        if alias in existing_aliases:
+            continue
+        if len(alias) > max_alias_length:
+            # Some OSV aliases embed the full package path (e.g. SNYK ids)
+            # and exceed the column; storing a truncated id would be a
+            # false identifier, so skip it and keep importing the advisory.
+            logger.error(f"Skipping alias longer than {max_alias_length} characters: {alias!r}")
+            continue
+        to_create.append(AdvisoryAlias(alias=alias))
     AdvisoryAlias.objects.bulk_create(to_create, ignore_conflicts=True)
 
     return list(AdvisoryAlias.objects.filter(alias__in=aliases))

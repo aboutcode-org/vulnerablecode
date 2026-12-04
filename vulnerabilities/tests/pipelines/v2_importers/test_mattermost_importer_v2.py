@@ -234,3 +234,13 @@ def test_parse_vuln_ids(issue_id, cve_id, expected_advisory_id, expected_aliases
     advisory_id, aliases = parse_vuln_ids(issue_id, cve_id)
     assert advisory_id == expected_advisory_id
     assert aliases == expected_aliases
+
+
+def test_collect_advisories_fix_versions_as_json_string(importer, sample_mattermost_data):
+    # newer entries in the feed hold the list as a JSON string
+    sample_mattermost_data[0]["fix_versions"] = '["12.0","11.11.1"]'
+
+    advisory = list(importer.collect_advisories())[0]
+
+    ranges = [str(package.fixed_version_range) for package in advisory.affected_packages]
+    assert ranges == ["vers:github/11.11.1|12.0.0"]

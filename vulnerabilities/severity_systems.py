@@ -36,10 +36,10 @@ class ScoringSystem:
         Return a normalized numeric score as a string for this scoring system
         given a ``scoring_elements`` string value.
         """
-        return NotImplementedError
+        raise NotImplementedError
 
     def get(self, scoring_elements: str):
-        return NotImplementedError
+        raise NotImplementedError
 
     def __str__(self):
         return f"{self.identifier}"
@@ -227,7 +227,7 @@ UBUNTU_PRIORITY.choices = [
 @dataclasses.dataclass(order=True)
 class EPSSScoringSystem(ScoringSystem):
     def compute(self, scoring_elements: str):
-        return NotImplementedError
+        raise NotImplementedError
 
 
 EPSS = EPSSScoringSystem(

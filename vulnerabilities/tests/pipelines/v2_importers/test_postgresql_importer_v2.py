@@ -36,8 +36,8 @@ HTML_ADVISORY = """
             <span class="nobr"><a href="/support/security/CVE-2022-1234/">CVE-2022-1234</a></span><br>
             <a href="/about/news/postgresql-175-169-1513-1418-and-1321-released-3072/">Announcement</a><br>
           </td>
-          <td>10.0, 10.1</td>
-          <td>10.2</td>
+          <td>18, 17, 16, 15</td>
+          <td>18.7, 17.12, 16.16, 15.20</td>
           <td><a href="https://nvd.nist.gov/vuln-metrics/cvss/v3-calculator?vector=AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H">9.8</a></td>
           <td>Description of the issue</td>
         </tr>
@@ -86,9 +86,19 @@ def test_collect_advisories(mock_get, importer):
     assert "Description of the issue" in advisory.summary
     assert len(advisory.references) > 0
     assert advisory.affected_packages[0].package.name == "postgresql"
-    assert str(advisory.affected_packages[0].fixed_version_range) == "vers:generic/10.2.0"
-    assert advisory.affected_packages[0].affected_version_range.contains(SemverVersion("10.0.0"))
-    assert advisory.affected_packages[0].affected_version_range.contains(SemverVersion("10.1.0"))
+    affected = advisory.affected_packages[0].affected_version_range
+    assert str(advisory.affected_packages[0].fixed_version_range) == (
+        "vers:generic/15.20.0|16.16.0|17.12.0|18.7.0"
+    )
+    assert str(affected) == (
+        "vers:generic/>=15.0.0|<15.20.0|>=16.0.0|<16.16.0|>=17.0.0|<17.12.0|>=18.0.0|<18.7.0"
+    )
+    assert affected.contains(SemverVersion("18.0"))
+    assert affected.contains(SemverVersion("18.6"))
+    assert not affected.contains(SemverVersion("18.7"))
+    assert affected.contains(SemverVersion("15.19"))
+    assert not affected.contains(SemverVersion("15.20"))
+    assert not affected.contains(SemverVersion("19.0"))
 
 
 @patch("vulnerabilities.pipelines.v2_importers.postgresql_importer.requests.get")
@@ -99,9 +109,13 @@ def test_collect_advisories_with_no_fixed_version_range(mock_get, importer):
     assert len(advisories) == 1
     advisory = advisories[0]
     assert advisory.advisory_id == "CVE-2023-5678"
+    affected = advisory.affected_packages[0].affected_version_range
     assert advisory.affected_packages[0].fixed_version_range is None
-    assert advisory.affected_packages[0].affected_version_range.contains(SemverVersion("9.5"))
-    assert advisory.affected_packages[0].affected_version_range.contains(SemverVersion("9.6"))
+    assert str(affected) == "vers:generic/>=9.5.0|<9.6.0|>=9.6.0|<9.7.0"
+    assert affected.contains(SemverVersion("9.5"))
+    assert affected.contains(SemverVersion("9.6"))
+    assert affected.contains(SemverVersion("9.6.24"))
+    assert not affected.contains(SemverVersion("10.0"))
 
 
 @patch("vulnerabilities.pipelines.v2_importers.postgresql_importer.requests.get")

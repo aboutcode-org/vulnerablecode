@@ -14,7 +14,7 @@
           "qualifiers": "os=windows",
           "subpath": ""
         },
-        "affected_version_range": "vers:generic/9.6.0|10.0.0|11.0.0|12.0.0",
+        "affected_version_range": "vers:generic/>=9.6.0|<9.6.18|>=10.0.0|<10.13.0|>=11.0.0|<11.8.0|>=12.0.0|<12.3.0",
         "fixed_version": "12.3"
       },
       {
@@ -26,7 +26,7 @@
           "qualifiers": "os=windows",
           "subpath": ""
         },
-        "affected_version_range": "vers:generic/9.6.0|10.0.0|11.0.0|12.0.0",
+        "affected_version_range": "vers:generic/>=9.6.0|<9.6.18|>=10.0.0|<10.13.0|>=11.0.0|<11.8.0|>=12.0.0|<12.3.0",
         "fixed_version": "11.8"
       },
       {
@@ -38,7 +38,7 @@
           "qualifiers": "os=windows",
           "subpath": ""
         },
-        "affected_version_range": "vers:generic/9.6.0|10.0.0|11.0.0|12.0.0",
+        "affected_version_range": "vers:generic/>=9.6.0|<9.6.18|>=10.0.0|<10.13.0|>=11.0.0|<11.8.0|>=12.0.0|<12.3.0",
         "fixed_version": "10.13"
       },
       {
@@ -50,7 +50,7 @@
           "qualifiers": "os=windows",
           "subpath": ""
         },
-        "affected_version_range": "vers:generic/9.6.0|10.0.0|11.0.0|12.0.0",
+        "affected_version_range": "vers:generic/>=9.6.0|<9.6.18|>=10.0.0|<10.13.0|>=11.0.0|<11.8.0|>=12.0.0|<12.3.0",
         "fixed_version": "9.6.18"
       }
     ],
@@ -95,7 +95,7 @@
           "qualifiers": "",
           "subpath": ""
         },
-        "affected_version_range": "vers:generic/9.6.0|10.0.0|11.0.0|12.0.0",
+        "affected_version_range": "vers:generic/>=9.6.0|<9.6.17|>=10.0.0|<10.12.0|>=11.0.0|<11.7.0|>=12.0.0|<12.2.0",
         "fixed_version": "12.2"
       },
       {
@@ -107,7 +107,7 @@
           "qualifiers": "",
           "subpath": ""
         },
-        "affected_version_range": "vers:generic/9.6.0|10.0.0|11.0.0|12.0.0",
+        "affected_version_range": "vers:generic/>=9.6.0|<9.6.17|>=10.0.0|<10.12.0|>=11.0.0|<11.7.0|>=12.0.0|<12.2.0",
         "fixed_version": "11.7"
       },
       {
@@ -119,7 +119,7 @@
           "qualifiers": "",
           "subpath": ""
         },
-        "affected_version_range": "vers:generic/9.6.0|10.0.0|11.0.0|12.0.0",
+        "affected_version_range": "vers:generic/>=9.6.0|<9.6.17|>=10.0.0|<10.12.0|>=11.0.0|<11.7.0|>=12.0.0|<12.2.0",
         "fixed_version": "10.12"
       },
       {
@@ -131,7 +131,7 @@
           "qualifiers": "",
           "subpath": ""
         },
-        "affected_version_range": "vers:generic/9.6.0|10.0.0|11.0.0|12.0.0",
+        "affected_version_range": "vers:generic/>=9.6.0|<9.6.17|>=10.0.0|<10.12.0|>=11.0.0|<11.7.0|>=12.0.0|<12.2.0",
         "fixed_version": "9.6.17"
       }
     ],

@@ -165,8 +165,10 @@ def parse_patched_version_range(patched_version):
     Parsing the whole spec at once is unreliable: ``GemVersionRange.from_native``
     expands ``~> 2.0`` to ``>=2.0, <3`` and appends ``>=2.2.6.4``, so the
     combined constraint list holds two ``>=`` lower bounds and
-    ``validate_comparators`` rejects it, and for other orderings it returns
-    a range with wrong membership. Intersecting the parts instead turns
+    ``validate_comparators`` rejects it. It can also silently build a union
+    instead of an intersection: ``">= 2.0, = 2.5"`` parses to
+    ``vers:gem/>=2.0|2.5``, which contains 2.6 even though the conjunction
+    is just 2.5. Intersecting the parts instead turns
     ``"~> 2.0, >= 2.2.6.4"`` into ``>=2.2.6.4, <3``.
 
     Raise ValueError when the spec cannot be parsed or the parts do not

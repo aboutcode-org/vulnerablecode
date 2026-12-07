@@ -890,3 +890,31 @@ class TestPackageV2BulkCreate(DjangoTestCase):
         result = [p.package_url for p in result_qs]
 
         self.assertCountEqual(result, purls)
+
+
+class TestPackageV2CaseInsensitiveIn(DjangoTestCase):
+    def setUp(self):
+        PackageV2.objects.get_or_create_from_purl(
+            "pkg:deb/ubuntu/linux@6.17.0-19.19?arch=source&distro=questing"
+        )
+        PackageV2.objects.get_or_create_from_purl("pkg:pypi/foo@1.2.3")
+        PackageV2.objects.get_or_create_from_purl("pkg:npm/foobar@3.2.3")
+        PackageV2.objects.get_or_create_from_purl("pkg:maven/foo@1.2.3")
+        PackageV2.objects.get_or_create_from_purl(
+            "pkg:deb/ubuntu/linux@6.17.0-4.4?arch=source&distro=questing"
+        )
+        PackageV2.objects.get_or_create_from_purl("pkg:nuget/System.IO.Pipelines@4.5.0")
+
+    def test_package_url_caseinsensitive_iin_lookup(self):
+        result = PackageV2.objects.filter(package_url__iin=["pkg:nuget/system.io.Pipelines@4.5.0"])
+
+        self.assertCountEqual(result[0].package_url, "pkg:nuget/System.IO.Pipelines@4.5.0")
+
+    def test_plain_package_url_caseinsensitive_iin_lookup(self):
+        result = PackageV2.objects.filter(
+            plain_package_url__iin=["pkg:deb/Ubuntu/Linux@6.17.0-4.4"]
+        )
+
+        self.assertCountEqual(
+            result[0].package_url, "pkg:deb/ubuntu/linux@6.17.0-4.4?arch=source&distro=questing"
+        )

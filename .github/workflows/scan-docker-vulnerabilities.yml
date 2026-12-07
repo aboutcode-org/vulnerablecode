@@ -1,4 +1,4 @@
-name: Scan Docker image vulnerabilities
+name: Scan Docker image for vulnerabilities
 
 on:
   workflow_dispatch: # allow manual execution

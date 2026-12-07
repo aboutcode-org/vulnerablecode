@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://raw.githubusercontent.com/aboutcode-org/vulnerablecode/refs/heads/main/docs/source/schemas/vulnerablecode-advisory.schema-0.1.json",
+  "$id": "https://raw.githubusercontent.com/aboutcode-org/vulnerablecode/refs/heads/main/docs/source/schemas/vulnerablecode-advisory.schema-0.2.json",
   "title": "AdvisoryDataV2",
-  "version": "0.1",
+  "version": "0.2",
   "type": "object",
   "definitions": {
     "AffectedPackageV2": {
@@ -142,6 +142,91 @@
       },
       "title": "Vulnerability Severity",
       "type": "object"
+    },
+    "AdvisoryExploit": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "required_action": {
+          "title": "Required Action",
+          "type": "string"
+        },
+        "due_date": {
+          "format": "date",
+          "title": "Due Date",
+          "type": "string"
+        },
+        "notes": {
+          "title": "Notes",
+          "type": "string"
+        },
+        "known_ransomware_campaign_use": {
+          "title": "Known Ransomware Campaign Use",
+          "type": "boolean"
+        },
+        "source_date_published": {
+          "format": "date-time",
+          "title": "Source Date Published",
+          "type": "string"
+        },
+        "exploit_type": {
+          "title": "Exploit Type",
+          "type": "string"
+        },
+        "platform": {
+          "title": "Platform",
+          "type": "string"
+        },
+        "source_date_updated": {
+          "format": "date-time",
+          "title": "Source Date Updated",
+          "type": "string"
+        },
+        "data_source": {
+          "title": "Data Source",
+          "type": "string"
+        },
+        "source_url": {
+          "format": "uri",
+          "title": "Source URL",
+          "type": "string"
+        },
+        "record_id": {
+          "title": "Record ID",
+          "type": "string"
+        }
+      }
+    },
+    "ComputedAdvisoryMetrics": {
+      "type": "object",
+      "properties": {
+        "precedence": {
+          "title": "Precedence",
+          "type": "string"
+        },
+        "is_curation": {
+          "title": "Is Curation",
+          "type": "boolean"
+        },
+        "exploitability": {
+          "title": "Exploitability",
+          "type": "string"
+        },
+        "weighted_severity": {
+          "title": "Weighted Severity",
+          "type": "string"
+        },
+        "risk_score": {
+          "title": "Risk Score",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
     }
   },
   "description": "Schema to describe a VulnerableCode Advisory.",
@@ -200,6 +285,33 @@
       },
       "title": "Severities",
       "type": "array"
+    },
+    "exploits": {
+      "description": "Associated exploits.",
+      "items": {
+        "$ref": "#/definitions/AdvisoryExploit"
+      },
+      "title": "Exploits",
+      "type": "array"
+    },
+    "date_published": {
+      "format": "date-time",
+      "title": "Published At",
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Published",
+        "Disputed",
+        "Invalid"
+      ],
+      "default": "Published"
+    },
+    "computed_metrics": {
+      "$ref": "#/definitions/ComputedAdvisoryMetrics",
+      "title": "Computed Advisory Metrics"
     }
   }
 }

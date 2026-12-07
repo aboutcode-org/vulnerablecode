@@ -174,10 +174,14 @@ def serialize_advisory_exploit(exploit):
         "due_date": exploit.due_date,
         "notes": exploit.notes,
         "known_ransomware_campaign_use": exploit.known_ransomware_campaign_use,
-        "source_date_published": exploit.source_date_published,
+        "source_date_published": (
+            str(exploit.source_date_published) if exploit.source_date_published else None
+        ),
         "exploit_type": exploit.exploit_type,
         "platform": exploit.platform,
-        "source_date_updated": exploit.source_date_updated,
+        "source_date_updated": (
+            str(exploit.source_date_updated) if exploit.source_date_updated else None
+        ),
         "data_source": exploit.data_source,
         "source_url": exploit.source_url,
         "record_id": exploit.record_id,

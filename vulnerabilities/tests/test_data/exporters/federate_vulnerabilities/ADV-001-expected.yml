@@ -17,7 +17,27 @@ impacted_packages:
 severities: []
 weaknesses: []
 references: []
-exploits: []
+exploits:
+  - description: |
+      AKA:
+        - Zerologon
+      Stability:
+        - crash-safe
+      Reliability: []
+      SideEffects:
+        - config-changes
+        - ioc-in-logs
+    required_action:
+    due_date:
+    notes:
+    known_ransomware_campaign_use: yes
+    source_date_published: '2022-07-04'
+    exploit_type:
+    platform:
+    source_date_updated: '2022-07-04'
+    data_source: Metasploit
+    source_url: https://github.com/rapid7/metasploit-framework/tree/master/modules/auxiliary/admin/dcerpc/cve_2020_1472_zerologon.rb
+    record_id:
 status: Published
 date_published: '2022-07-04 14:30:15+00:00'
 computed_metrics:

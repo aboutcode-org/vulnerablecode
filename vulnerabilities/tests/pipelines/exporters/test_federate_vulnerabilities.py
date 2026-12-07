@@ -31,6 +31,7 @@ from vulnerabilities.importer import AffectedPackageV2
 from vulnerabilities.importer import PackageCommitPatchData
 from vulnerabilities.importer import ReferenceV2
 from vulnerabilities.importer import VulnerabilitySeverity
+from vulnerabilities.models import AdvisoryExploit
 from vulnerabilities.pipelines import insert_advisory_v2
 from vulnerabilities.pipelines.exporters.federate_vulnerabilities import (
     FederatePackageVulnerabilities,
@@ -47,7 +48,7 @@ LATEST_FEDERATEDCODE_ADVISORY_SCHEMA = (
     / "docs"
     / "source"
     / "schemas"
-    / "vulnerablecode-advisory.schema-0.1.json"
+    / "vulnerablecode-advisory.schema-0.2.json"
 )
 
 
@@ -55,9 +56,7 @@ class TestFederatePackageVulnerabilities(TestCase):
     def setUp(self):
         self.logger = TestLogger()
 
-        date_published = past_date_with_tz = datetime(
-            2022, 7, 4, 14, 30, 15, tzinfo=ZoneInfo("UTC")
-        )
+        date_published = datetime(2022, 7, 4, 14, 30, 15, tzinfo=ZoneInfo("UTC"))
 
         advisory1 = AdvisoryDataV2(
             summary="Test advisory",
@@ -131,6 +130,20 @@ class TestFederatePackageVulnerabilities(TestCase):
         a2.save()
 
         self.working_dir = Path(tempfile.mkdtemp())
+
+        AdvisoryExploit.objects.create(
+            advisory=a1,
+            record_id=None,
+            data_source="Metasploit",
+            date_added=date_published,
+            description="AKA:\n  - Zerologon\nStability:\n  - crash-safe\nReliability: []\nSideEffects:\n  - config-changes\n  - ioc-in-logs\n",
+            known_ransomware_campaign_use=True,
+            source_date_published=date_published,
+            exploit_type=None,
+            platform="",
+            source_date_updated=date_published,
+            source_url="https://github.com/rapid7/metasploit-framework/tree/master/modules/auxiliary/admin/dcerpc/cve_2020_1472_zerologon.rb",
+        )
 
     def tearDown(self):
         if self.working_dir:

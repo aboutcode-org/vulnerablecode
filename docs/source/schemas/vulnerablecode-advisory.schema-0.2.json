@@ -168,7 +168,7 @@
           "type": "boolean"
         },
         "source_date_published": {
-          "format": "date-time",
+          "format": "date",
           "title": "Source Date Published",
           "type": "string"
         },
@@ -181,7 +181,7 @@
           "type": "string"
         },
         "source_date_updated": {
-          "format": "date-time",
+          "format": "date",
           "title": "Source Date Updated",
           "type": "string"
         },

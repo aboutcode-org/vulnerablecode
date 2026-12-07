@@ -2,6 +2,22 @@ Release notes
 =============
 
 
+
+Version v40.3.0
+----------------
+
+- Fix issue with datetime localization https://github.com/aboutcode-org/vulnerablecode/pull/2470
+- Remove old pipeline runs in batches https://github.com/aboutcode-org/vulnerablecode/pull/2471
+- docs: update broken slack invite URL https://github.com/aboutcode-org/vulnerablecode/pull/2484
+- Add golang importer pipeline https://github.com/aboutcode-org/vulnerablecode/pull/2491
+- Add V2 Importer for Tuxcare advisories https://github.com/aboutcode-org/vulnerablecode/pull/2104
+- Improve advisory summary formatting and rendering  https://github.com/aboutcode-org/vulnerablecode/pull/2476
+- Include exploits, packages and computed metrics in advisory export  https://github.com/aboutcode-org/vulnerablecode/pull/2492
+- Pin Nginx, Redis docker images and improve docker build to reuse single build across common services https://github.com/aboutcode-org/vulnerablecode/pull/2515
+- Map OSV crates.io packages to cargo PURLs https://github.com/aboutcode-org/vulnerablecode/pull/2545
+- fix: do case-insensitive PURL lookup in API  https://github.com/aboutcode-org/vulnerablecode/pull/2563
+
+
 Version v40.2.0
 -----------------
 

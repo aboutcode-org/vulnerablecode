@@ -149,7 +149,7 @@ def parse_vuln_ids(issue_id, cve_id):
 
     for vuln_id in issue_id.split(","):
         vuln_id = vuln_id.strip()
-        if vuln_id.startswith("MMSA-") or vuln_id.startswith("CVE-"):
+        if vuln_id.startswith("MMSA-") or is_cve(vuln_id):
             aliases.append(vuln_id)
 
     if cve_id and is_cve(cve_id):

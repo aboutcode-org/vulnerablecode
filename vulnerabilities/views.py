@@ -28,6 +28,7 @@ from django.db.models import Q
 from django.http import HttpResponse
 from django.http.response import Http404
 from django.shortcuts import get_object_or_404
+from django.shortcuts import redirect
 from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.views import View
@@ -238,6 +239,53 @@ class PackageSearchV2(VulnerableCodeListView):
             is_vulnerable=Exists(affecting_exists),
             is_fixing=Exists(fixed_by_exists),
         ).filter(Q(is_vulnerable=True) | Q(is_fixing=True))
+
+
+class AdvisorySearchV2(VulnerableCodeListView):
+    """Search latest advisories by ID or alias, or redirect to an exact AVID."""
+
+    model = models.AdvisoryV2
+    template_name = "advisories.html"
+    paginate_by = PAGE_SIZE
+
+    def get(self, request, *args, **kwargs):
+        avid = (request.GET.get("avid") or "").strip()
+        if avid:
+            advisory = models.AdvisoryV2.objects.latest_for_avid(avid)
+            if advisory:
+                return redirect(advisory.get_absolute_url())
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        request_query = self.request.GET
+        search_value = (request_query.get("search") or "").strip()
+        avid_value = (request_query.get("avid") or "").strip()
+        context["advisory_search_form"] = AdvisorySearchForm(request_query)
+        context["search"] = search_value or avid_value
+        return context
+
+    def get_queryset(self, query=None):
+        query = query if query is not None else self.request.GET.get("search")
+        query = (query or "").strip()
+        if not query:
+            return self.model.objects.none()
+        return (
+            self.model.objects.search(query=query)
+            .only(
+                "advisory_id",
+                "avid",
+                "datasource_id",
+                "summary",
+                "risk_score",
+            )
+            .prefetch_related(
+                Prefetch(
+                    "aliases",
+                    queryset=models.AdvisoryAlias.objects.only("alias"),
+                )
+            )
+        )
 
 
 class AffectedByAdvisoriesListView(VulnerableCodeListView):
@@ -776,6 +824,7 @@ class HomePageV2(VulnerableCodeView):
     def get(self, request):
         request_query = request.GET
         context = {
+            "advisory_search_form": AdvisorySearchForm(request_query),
             "vulnerability_search_form": AdvisorySearchForm(request_query),
             "package_search_form": PackageSearchForm(request_query),
             "release_url": f"https://github.com/aboutcode-org/vulnerablecode/releases/tag/v{VULNERABLECODE_VERSION}",

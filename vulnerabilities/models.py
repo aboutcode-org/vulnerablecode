@@ -3093,6 +3093,30 @@ class AdvisoryV2QuerySet(BaseQuerySet):
 
         return self.exclude(pipeline_id__in=TODO_EXCLUDED_PIPELINES)
 
+    def search(self, query: str = None):
+        """
+        Return latest AdvisoryV2 records matching ``query`` by AVID,
+        advisory ID, or alias.
+        """
+        query = query and query.strip()
+        if not query:
+            return self.none()
+
+        qs = self.latest_per_avid()
+
+        # Try exact indexed lookups first before falling back to partial icontains.
+        qs_search = qs.filter(avid=query)
+        if not qs_search.exists():
+            qs_search = qs.filter(Q(advisory_id=query) | Q(aliases__alias=query)).distinct()
+            if not qs_search.exists():
+                qs_search = qs.filter(
+                    Q(avid__icontains=query)
+                    | Q(advisory_id__icontains=query)
+                    | Q(aliases__alias__icontains=query)
+                ).distinct()
+
+        return qs_search.order_by("datasource_id", "advisory_id", "avid")
+
 
 class AdvisorySet(models.Model):
 

@@ -9,6 +9,14 @@
 VulnerableCode Advisory Package Details - {{ advisoryv2.advisory_id }}
 {% endblock %}
 
+{% block extrahead %}
+<style>
+    tbody:has(.impact-row) .empty-row {
+        display: none;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 
 {% if advisoryv2 %}
@@ -32,7 +40,8 @@ VulnerableCode Advisory Package Details - {{ advisoryv2.advisory_id }}
                         </thead>
                         <tbody>
                             {% for impact in advisoryv2.impacted_packages.all %}
-                                <tr>
+                                {% if impact.affecting_packages.all or impact.fixed_by_packages.all %}
+                                <tr class="impact-row">
                                     <td>
                                         {% for package in impact.affecting_packages.all %}
                                             <a href="{{ package.get_absolute_url }}?search={{ package.purl }}" target="_self">{{ package.purl }}</a>
@@ -48,13 +57,11 @@ VulnerableCode Advisory Package Details - {{ advisoryv2.advisory_id }}
                                         {% endfor %}
                                     </td>
                                 </tr>
-                            {% empty %}
-                                <tr>
-                                    <td colspan="2">
-                                        This vulnerability is not known to affect any packages.
-                                    </td>
-                                </tr>
+                                {% endif %}
                             {% endfor %}
+                                <tr class="empty-row">
+                                    <td colspan="2">This vulnerability is not known to affect any packages.</td>
+                                </tr>
                         </tbody>
                     </table>
                 </div>

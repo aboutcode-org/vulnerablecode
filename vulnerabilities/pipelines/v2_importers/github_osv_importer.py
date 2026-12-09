@@ -55,7 +55,7 @@ class GithubOSVImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
             "pypi",
             "npm",
             "maven",
-            # "golang",
+            "golang",
             "composer",
             "hex",
             "gem",

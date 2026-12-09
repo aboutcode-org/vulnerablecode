@@ -24,8 +24,7 @@ class CollectSSVCPipeline(VulnerableCodePipeline):
     """
     Collect SSVC Pipeline
 
-    This pipeline collects SSVC from the Vulnrichment project and associates them with
-    existing advisories.
+    This pipeline collects SSVC from Vulnrichment project and associates them with existing advisories.
     """
 
     pipeline_id = "collect_ssvc_trees"
@@ -35,7 +34,6 @@ class CollectSSVCPipeline(VulnerableCodePipeline):
     run_priority = PipelineSchedule.ExecutionPriority.HIGH
 
     batch_size = 1000
-    through_batch_size = 5000
 
     @classmethod
     def steps(cls):
@@ -51,21 +49,9 @@ class CollectSSVCPipeline(VulnerableCodePipeline):
         )
 
         self.log(f"Found {len(advisory_pairs)} advisories from Vulnrichment with SSVC severities.")
-        if not advisory_pairs:
-            return
-
-        created_count = 0
-        updated_count = 0
 
         for batch in batched(advisory_pairs, self.batch_size):
-            created, updated = self._process_batch(batch)
-            created_count += created
-            updated_count += updated
-
-        self.log(
-            f"Processed {len(advisory_pairs)} advisories: "
-            f"created {created_count}, updated {updated_count} SSVC rows."
-        )
+            self._process_batch(batch)
 
     def _process_batch(self, batch):
         batch_pks = [pk for pk, _ in batch]
@@ -96,7 +82,6 @@ class CollectSSVCPipeline(VulnerableCodePipeline):
 
         to_create = []
         to_update = []
-        seen_keys = set()
 
         for adv_pk, advisory_id in batch:
             for ssvc_vector in severities_by_advisory.get(adv_pk, ()):
@@ -107,17 +92,14 @@ class CollectSSVCPipeline(VulnerableCodePipeline):
                         continue
 
                     key = (adv_pk, ssvc_vector)
-                    if key in seen_keys:
-                        continue
-                    seen_keys.add(key)
 
                     existing = existing_ssvc.get(key)
 
                     if existing:
-                        if existing.options != ssvc_tree or existing.decision != decision:
-                            existing.options = ssvc_tree
-                            existing.decision = decision
-                            to_update.append(existing)
+                        existing.options = ssvc_tree
+                        existing.decision = decision
+                        existing.vector = ssvc_vector
+                        to_update.append(existing)
                     else:
                         to_create.append(
                             SSVC(
@@ -134,37 +116,26 @@ class CollectSSVCPipeline(VulnerableCodePipeline):
                         f"for advisory '{advisory_id}': {e}"
                     )
 
-        if to_create:
-            SSVC.objects.bulk_create(to_create, batch_size=self.batch_size)
+        SSVC.objects.bulk_create(to_create, batch_size=1000)
 
-        if to_update:
-            SSVC.objects.bulk_update(
-                to_update,
-                ["options", "decision"],
-                batch_size=self.batch_size,
-            )
+        SSVC.objects.bulk_update(
+            to_update,
+            ["options", "decision", "vector"],
+            batch_size=1000,
+        )
 
         ssvc_ids_by_advisory = defaultdict(list)
-        if to_create:
-            for source_advisory_id, ssvc_id in SSVC.objects.filter(
-                source_advisory_id__in=batch_pks
-            ).values_list("source_advisory_id", "id"):
-                ssvc_ids_by_advisory[source_advisory_id].append(ssvc_id)
-        else:
-            for ssvc_obj in existing_ssvc.values():
-                ssvc_ids_by_advisory[ssvc_obj.source_advisory_id].append(ssvc_obj.id)
+        for source_advisory_id, ssvc_id in SSVC.objects.filter(
+            source_advisory_id__in=batch_pks
+        ).values_list("source_advisory_id", "id"):
+            ssvc_ids_by_advisory[source_advisory_id].append(ssvc_id)
 
         through_model = SSVC.related_advisories.through
         through_rows = []
 
         for adv_pk, advisory_id in batch:
-            ssvc_ids = ssvc_ids_by_advisory.get(adv_pk)
-            if not ssvc_ids:
-                continue
-
-            related_pks = advisory_map.get(advisory_id)
-            if not related_pks:
-                continue
+            ssvc_ids = ssvc_ids_by_advisory.get(adv_pk, [])
+            related_pks = advisory_map.get(advisory_id, set())
 
             for ssvc_id in ssvc_ids:
                 for related_pk in related_pks:
@@ -177,22 +148,12 @@ class CollectSSVCPipeline(VulnerableCodePipeline):
                             advisoryv2_id=related_pk,
                         )
                     )
-                    if len(through_rows) >= self.through_batch_size:
-                        through_model.objects.bulk_create(
-                            through_rows,
-                            ignore_conflicts=True,
-                            batch_size=self.through_batch_size,
-                        )
-                        through_rows.clear()
 
-        if through_rows:
-            through_model.objects.bulk_create(
-                through_rows,
-                ignore_conflicts=True,
-                batch_size=self.through_batch_size,
-            )
-
-        return len(to_create), len(to_update)
+        through_model.objects.bulk_create(
+            through_rows,
+            ignore_conflicts=True,
+            batch_size=5000,
+        )
 
 
 REVERSE_POINTS = {

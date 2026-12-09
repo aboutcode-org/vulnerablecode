@@ -106,3 +106,29 @@ def test_collect_advisories_skips_invalid_cve(mock_fetch_via_vcs, tmp_path):
         importer.clone()
         advisories = list(importer.collect_advisories())
         assert len(advisories) == 0
+
+
+def test_collect_advisories_skips_package_without_version_constraints(tmp_path):
+    repo_dir = tmp_path / "repo"
+    packages_dir = repo_dir / "packages" / "plug"
+    packages_dir.mkdir(parents=True)
+
+    advisory_file = packages_dir / "CVE-2023-0001.yml"
+    advisory_file.write_text(
+        'cve: "2023-0001"\npackage: "plug"\ndescription: "No fix yet"\n'
+    )
+
+    mock_response = MagicMock()
+    mock_response.dest_dir = str(repo_dir)
+    mock_response.delete = MagicMock()
+
+    with patch(
+        "vulnerabilities.pipelines.v2_importers.elixir_security_importer.fetch_via_vcs"
+    ) as mock:
+        mock.return_value = mock_response
+        importer = ElixirSecurityImporterPipeline()
+        importer.clone()
+        advisories = list(importer.collect_advisories())
+
+    assert len(advisories) == 1
+    assert advisories[0].affected_packages == []

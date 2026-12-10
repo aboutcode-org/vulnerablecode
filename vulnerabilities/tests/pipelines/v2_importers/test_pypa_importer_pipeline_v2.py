@@ -39,14 +39,12 @@ def mock_pathlib(tmp_path):
     vulns_dir.mkdir()
 
     advisory_file = vulns_dir / "CVE-2021-1234.yaml"
-    advisory_file.write_text(
-        """
+    advisory_file.write_text("""
         id: CVE-2021-1234
         summary: Sample PyPI vulnerability
         references:
           - https://pypi.org/advisory/CVE-2021-1234
-        """
-    )
+        """)
     return vulns_dir
 
 

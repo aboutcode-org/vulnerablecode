@@ -124,3 +124,53 @@ def test_collect_links(mock_get, importer):
     assert len(importer.links) == 3
     assert any("advisory1.html" in link for link in importer.links)
     assert any("advisory2.html" in link for link in importer.links)
+
+
+HTML_BRANCH_ADVISORY = """
+<html>
+  <body>
+    <table>
+      <tbody>
+        <tr>
+          <td><span class="nobr"><a href="/support/security/CVE-2026-0001/">CVE-2026-0001</a></span></td>
+          <td>18, 17, 16, 15</td>
+          <td>18.7, 17.12, 16.16, 15.20</td>
+          <td></td>
+          <td>Issue in every supported branch</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>
+"""
+
+
+@patch("vulnerabilities.pipelines.v2_importers.postgresql_importer.requests.get")
+def test_affected_branches_cover_every_release_before_the_fix(mock_get, importer):
+    mock_get.return_value.content = HTML_BRANCH_ADVISORY.encode("utf-8")
+    package = list(importer.collect_advisories())[0].affected_packages[0]
+
+    assert (
+        str(package.affected_version_range)
+        == "vers:generic/>=15.0.0|<15.20.0|>=16.0.0|<16.16.0|>=17.0.0|<17.12.0|>=18.0.0|<18.7.0"
+    )
+    for affected in ("18.0", "18.6", "17.11", "16.15", "15.19"):
+        assert SemverVersion(affected) in package.affected_version_range
+    for not_affected in ("18.7", "17.12", "16.16", "15.20", "14.5"):
+        assert SemverVersion(not_affected) not in package.affected_version_range
+
+
+@patch("vulnerabilities.pipelines.v2_importers.postgresql_importer.requests.get")
+def test_old_9_x_branch_with_a_fix_and_unfixed_branch(mock_get, importer):
+    html = HTML_BRANCH_ADVISORY.replace("18, 17, 16, 15", "10, 9.6, 9.5").replace(
+        "18.7, 17.12, 16.16, 15.20", "10.13, 9.6.18"
+    )
+    mock_get.return_value.content = html.encode("utf-8")
+    range_ = list(importer.collect_advisories())[0].affected_packages[0].affected_version_range
+
+    assert SemverVersion("9.6.17") in range_
+    assert SemverVersion("9.6.18") not in range_
+    # 9.5 has no fix listed, so the whole branch stays affected
+    assert SemverVersion("9.5.24") in range_
+    assert SemverVersion("10.12") in range_
+    assert SemverVersion("10.13") not in range_

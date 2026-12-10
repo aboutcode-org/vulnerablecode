@@ -38,8 +38,7 @@ def mock_gitlab_yaml(tmp_path):
     advisory_dir.mkdir(parents=True)
 
     advisory_file = advisory_dir / "CVE-2022-0001.yml"
-    advisory_file.write_text(
-        """
+    advisory_file.write_text("""
         identifier: "CVE-2022-0001"
         package_slug: "pypi/package_name"
         title: "Example vulnerability"
@@ -54,8 +53,7 @@ def mock_gitlab_yaml(tmp_path):
           - "CWE-79"
         identifiers:
           - "CVE-2022-0001"
-        """
-    )
+        """)
     return tmp_path
 
 

@@ -32,8 +32,7 @@ def test_get_severity_from_impact():
 
 
 def test_extract_description_from_html():
-    md_text = dedent(
-        """
+    md_text = dedent("""
         ### Description
 
         This vulnerability affects Firefox.
@@ -43,8 +42,7 @@ def test_extract_description_from_html():
         ### Impact
 
         Critical
-    """
-    )
+    """)
     expected = (
         "This vulnerability affects Firefox.\nIt could allow attackers to execute arbitrary code."
     )

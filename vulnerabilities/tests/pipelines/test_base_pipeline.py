@@ -73,6 +73,33 @@ class TestVulnerableCodePipeline(TestCase):
         self.assertIn("Pipeline failed", log_result)
         self.assertIn("Running [on_failure] tasks", log_result)
 
+    def test_vcs_response_initialized_and_on_failure_exception_does_not_mask_error(self):
+        class FailingCleanupPipeline(VulnerableCodePipeline):
+            def __init__(self, test_logger):
+                super().__init__()
+                self.log = test_logger.write
+
+            @classmethod
+            def steps(cls):
+                return (cls.step1,)
+
+            def step1(self):
+                raise RuntimeError("primary failure")
+
+            def on_failure(self):
+                raise RuntimeError("cleanup failure")
+
+        logger = TestLogger()
+        pipeline = FailingCleanupPipeline(test_logger=logger)
+
+        self.assertIsNone(pipeline.vcs_response)
+        exitcode, output = pipeline.execute()
+        log_result = logger.getvalue()
+
+        self.assertEqual(exitcode, 1)
+        self.assertIn("primary failure", output)
+        self.assertIn("Failed [on_failure] tasks with error:", log_result)
+
 
 class TestVulnerableCodeBaseImporterPipeline(TestCase):
     @patch.object(

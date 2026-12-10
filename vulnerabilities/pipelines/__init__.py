@@ -61,6 +61,7 @@ class BasePipelineRun:
 
         # Optional args used as input in downstream pipeline steps
         self.inputs = kwargs
+        self.vcs_response = None
 
     def append_to_log(self, message):
         if self.run and self.run.pipeline.live_logging:
@@ -113,9 +114,18 @@ class BasePipelineRun:
                 self.log("Pipeline failed")
                 on_failure_start_time = timer()
                 self.log(f"Running [on_failure] tasks")
-                self.on_failure()
-                on_failure_run_time = timer() - on_failure_start_time
-                self.log(f"Completed [on_failure] tasks in {humanize_time(on_failure_run_time)}")
+                try:
+                    self.on_failure()
+                except Exception as cleanup_exception:
+                    self.log(
+                        f"Failed [on_failure] tasks with error: {cleanup_exception!r}",
+                        level=logging.ERROR,
+                    )
+                else:
+                    on_failure_run_time = timer() - on_failure_start_time
+                    self.log(
+                        f"Completed [on_failure] tasks in {humanize_time(on_failure_run_time)}"
+                    )
                 self.update_final_run_log()
 
                 return 1, self.output_from_exception(exception)

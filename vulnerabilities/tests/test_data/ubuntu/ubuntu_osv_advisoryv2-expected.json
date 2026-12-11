@@ -43,6 +43,7 @@
     ],
     "date_published": "2014-04-05T21:55:00+00:00",
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://github.com/canonical/ubuntu-security-notices/blob/main/osv/cve/2001/UBUNTU-CVE-2001-1593.json"
   },
   {
@@ -146,6 +147,7 @@
     ],
     "date_published": "2020-05-24T00:00:00+00:00",
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://github.com/canonical/ubuntu-security-notices/blob/main/osv/cve/2005/UBUNTU-CVE-2005-1515.json"
   },
   {
@@ -206,6 +208,7 @@
     ],
     "date_published": "2010-04-06T16:30:00+00:00",
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://github.com/canonical/ubuntu-security-notices/blob/main/osv/cve/2010/UBUNTU-CVE-2010-0751.json"
   },
   {
@@ -257,6 +260,7 @@
     ],
     "date_published": "2015-03-17T00:00:00+00:00",
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://github.com/canonical/ubuntu-security-notices/blob/main/osv/cve/2015/UBUNTU-CVE-2015-0209.json"
   },
   {
@@ -355,6 +359,7 @@
     ],
     "date_published": "2020-03-23T22:15:00+00:00",
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://github.com/canonical/ubuntu-security-notices/blob/main/osv/cve/2020/UBUNTU-CVE-2020-1944.json"
   },
   {
@@ -463,6 +468,7 @@
     ],
     "date_published": "2025-12-09T16:17:00+00:00",
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://github.com/canonical/ubuntu-security-notices/blob/main/osv/cve/2025/UBUNTU-CVE-2025-14345.json"
   }
 ]

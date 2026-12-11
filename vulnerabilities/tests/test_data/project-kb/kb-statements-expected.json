@@ -42,6 +42,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://mocked.url/advisory"
   },
   {
@@ -76,6 +77,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://mocked.url/advisory"
   },
   {
@@ -236,6 +238,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://mocked.url/advisory"
   },
   {
@@ -354,6 +357,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://mocked.url/advisory"
   }
 ]

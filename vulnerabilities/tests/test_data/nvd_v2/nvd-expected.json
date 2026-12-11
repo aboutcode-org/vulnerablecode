@@ -48,6 +48,7 @@
     "weaknesses": [
       189
     ],
+    "status": "PUBLISHED",
     "url": "https://nvd.nist.gov/vuln/detail/CVE-2005-4895"
   },
   {
@@ -139,6 +140,7 @@
     "weaknesses": [
       326
     ],
+    "status": "PUBLISHED",
     "url": "https://nvd.nist.gov/vuln/detail/CVE-2005-4900"
   },
   {
@@ -425,6 +427,7 @@
     "weaknesses": [
       200
     ],
+    "status": "PUBLISHED",
     "url": "https://nvd.nist.gov/vuln/detail/CVE-2003-0001"
   }
 ]

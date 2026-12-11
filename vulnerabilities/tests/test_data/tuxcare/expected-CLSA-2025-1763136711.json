@@ -34,6 +34,7 @@
     "severities": [],
     "date_published": "2025-11-14T16:11:55+00:00",
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://osv-vulnerabilities.storage.googleapis.com/TuxCare/all.zip"
   }
 ]

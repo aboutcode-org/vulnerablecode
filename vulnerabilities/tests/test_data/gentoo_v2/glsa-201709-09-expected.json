@@ -80,6 +80,7 @@
     ],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://security.gentoo.org/glsa/201709-09"
   }
 ]

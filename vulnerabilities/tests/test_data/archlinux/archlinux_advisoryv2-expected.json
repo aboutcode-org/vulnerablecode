@@ -32,6 +32,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://security.archlinux.org/AVG-2781.json"
   },
   {
@@ -69,6 +70,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://security.archlinux.org/AVG-2780.json"
   },
   {
@@ -116,6 +118,7 @@
     ],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://security.archlinux.org/AVG-4.json"
   }
 ]

@@ -720,6 +720,7 @@ def compute_content_id_v2(advisory_data):
         "patches": [patch.to_dict() for patch in normalize_list(advisory_data.patches)],
     }
     normalized_data["url"] = advisory_data.url
+    normalized_data["status"] = advisory_data.status
 
     return sha256_digest(normalized_data)
 

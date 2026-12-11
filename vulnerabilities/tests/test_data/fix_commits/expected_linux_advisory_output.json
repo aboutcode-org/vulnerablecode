@@ -37,6 +37,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://github.com/test/repo"
   },
   {
@@ -77,6 +78,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://github.com/test/repo"
   }
 ]

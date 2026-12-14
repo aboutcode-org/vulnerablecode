@@ -13,6 +13,7 @@ on:
       - 'Dockerfile'
       - 'requirements*.txt'
       - 'setup.cfg'
+      - 'scancode-config.yml'
       - '.github/workflows/scan-docker-vulnerabilities.yml'
 
 jobs:
@@ -33,10 +34,11 @@ jobs:
       - name: Save Docker image archive for ScanCode.io
         run: |
           mkdir -p scancode-inputs
+          cp scancode-config.yml scancode-inputs/
           docker save vulnerablecode:scan -o scancode-inputs/vulnerablecode-image.tar
 
       - name: Scan Docker image for vulnerabilities
-        uses: aboutcode-org/scancode-action@e834673d293dfe30d5f1d37898d1ae4b9e52af1a  # v1.0.0
+        uses: aboutcode-org/scancode-action@ea7805fbe60870abd80f6fd994645f646476cde5  # v1.1.0
         with:
           pipelines: "analyze_docker_image,find_vulnerabilities"
           check-compliance: true

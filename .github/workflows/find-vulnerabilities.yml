@@ -27,9 +27,10 @@ jobs:
         with:
           path: scancode-inputs
           sparse-checkout: |
-            pyproject.toml
-            setup.cfg
-            requirements.txt
+            /pyproject.toml
+            /setup.cfg
+            /requirements.txt
+            /requirements-dev.txt
           sparse-checkout-cone-mode: false
           persist-credentials: false  # do not keep the token around
 

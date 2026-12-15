@@ -655,11 +655,16 @@ class AdvisoryStatus(IntEnum):
     RESERVED = 5
     REJECTED = 6
     WITHDRAWN = 7
+    RECEIVED = 8
+    AWAITING_ANALYSIS = 9
+    UNDERGOING_ANALYSIS = 10
+    ANALYZED = 11
+    DEFERRED = 12
 
     @classmethod
     def _missing_(cls, value):
         if isinstance(value, str):
-            normalized = value.strip().upper()
+            normalized = value.strip().upper().replace(" ", "_")
             if normalized in cls.__members__:
                 return cls[normalized]
         return super()._missing_(value)

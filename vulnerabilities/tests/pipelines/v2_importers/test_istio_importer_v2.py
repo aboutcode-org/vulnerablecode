@@ -20,8 +20,7 @@ from vulnerabilities.pipelines.v2_importers.istio_importer import IstioImporterP
 
 @pytest.mark.django_db
 def test_istio_advisory_parsing1():
-    sample_md = dedent(
-        """\
+    sample_md = dedent("""\
         ---
         title: ISTIO-SECURITY-2019-002
         subtitle: Security Bulletin
@@ -40,8 +39,7 @@ def test_istio_advisory_parsing1():
         ---
 
         A bug in Istio’s JWT validation filter causes Envoy to crash...
-        """
-    )
+        """)
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         base_path = Path(tmp_dir)
@@ -83,8 +81,7 @@ def test_istio_advisory_parsing1():
 
 @pytest.mark.django_db
 def test_istio_advisory_parsing2():
-    sample_md = dedent(
-        """\
+    sample_md = dedent("""\
 ---
 title: ISTIO-SECURITY-2021-004
 subtitle: Security Bulletin
@@ -103,8 +100,7 @@ skip_seealso: true
 This is a security advisory for customers to check the authorization policy to make sure [mTLS (STRICT mode) is enabled](/docs/tasks/security/authentication/authn-policy/#globally-enabling-istio-mutual-tls-in-strict-mode)
 when using [mTLS-only fields](/docs/concepts/security/#dependency-on-mutual-tls) in the authorization policy.
 ...
-        """
-    )
+        """)
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         base_path = Path(tmp_dir)

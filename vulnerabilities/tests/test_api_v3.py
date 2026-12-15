@@ -670,11 +670,9 @@ class APIV3TestCaseAdvisoryTODO(APITestCase):
         from vulnerabilities.importer import AffectedPackageV2
 
         affected_packages1 = [
-            (
-                AffectedPackageV2(
-                    package=PackageURL(type="pypi", name=f"sample"),
-                    fixed_version_range=PypiVersionRange.from_string("vers:pypi/=1.0.0"),
-                )
+            AffectedPackageV2(
+                package=PackageURL(type="pypi", name=f"sample"),
+                fixed_version_range=PypiVersionRange.from_string("vers:pypi/=1.0.0"),
             )
         ]
 
@@ -692,11 +690,9 @@ class APIV3TestCaseAdvisoryTODO(APITestCase):
         advisory_obj1.save()
 
         affected_packages = [
-            (
-                AffectedPackageV2(
-                    package=PackageURL(type="pypi", name=f"sample"),
-                    affected_version_range=PypiVersionRange.from_string("vers:pypi/=1.0.0"),
-                )
+            AffectedPackageV2(
+                package=PackageURL(type="pypi", name=f"sample"),
+                affected_version_range=PypiVersionRange.from_string("vers:pypi/=1.0.0"),
             )
         ]
 
@@ -801,11 +797,9 @@ class APIV3TestCaseCuratedAdvisory(APITestCase):
         from vulnerabilities.importer import AffectedPackageV2
 
         affected_packages1 = [
-            (
-                AffectedPackageV2(
-                    package=PackageURL(type="pypi", name=f"sample"),
-                    fixed_version_range=PypiVersionRange.from_string("vers:pypi/=1.0.0"),
-                )
+            AffectedPackageV2(
+                package=PackageURL(type="pypi", name=f"sample"),
+                fixed_version_range=PypiVersionRange.from_string("vers:pypi/=1.0.0"),
             )
         ]
 
@@ -831,11 +825,9 @@ class APIV3TestCaseCuratedAdvisory(APITestCase):
         todo.advisories.add(advisory_obj1)
 
         affected_packages = [
-            (
-                AffectedPackageV2(
-                    package=PackageURL(type="pypi", name=f"sample"),
-                    affected_version_range=PypiVersionRange.from_string("vers:pypi/=1.0.0"),
-                )
+            AffectedPackageV2(
+                package=PackageURL(type="pypi", name=f"sample"),
+                affected_version_range=PypiVersionRange.from_string("vers:pypi/=1.0.0"),
             )
         ]
 

@@ -79,7 +79,7 @@ texttable==1.6.4
 toml==0.10.2
 typecode==30.2.0
 typecode-libmagic==5.39.210531
-typing_extensions==4.13.0
+typing_extensions==4.16.0
 tzlocal==5.3.1
 tzdata==2026.5
 univers==32.0.1

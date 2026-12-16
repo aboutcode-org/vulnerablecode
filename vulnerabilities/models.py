@@ -3355,6 +3355,10 @@ class AdvisoryV2(models.Model):
         label_by_status = {choice[0]: choice[1] for choice in VulnerabilityStatusType.choices}
         return label_by_status.get(self.status) or VulnerabilityStatusType.PUBLISHED.label
 
+    @property
+    def status_description(self):
+        return AdvisoryStatus(self.status).description
+
     def get_absolute_url(self):
         """
         Return this Vulnerability details absolute URL.

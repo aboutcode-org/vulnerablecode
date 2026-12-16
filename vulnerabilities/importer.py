@@ -648,18 +648,31 @@ class AdvisoryData:
 
 
 class AdvisoryStatus(IntEnum):
-    PUBLISHED = 1
-    DISPUTED = 2
-    INVALID = 3
-    MODIFIED = 4
-    RESERVED = 5
-    REJECTED = 6
-    WITHDRAWN = 7
-    RECEIVED = 8
-    AWAITING_ANALYSIS = 9
-    UNDERGOING_ANALYSIS = 10
-    ANALYZED = 11
-    DEFERRED = 12
+    PUBLISHED = (1, "Published", "The advisory has been publicly published.")
+    DISPUTED = (2, "Disputed", "The validity or accuracy of the advisory is disputed.")
+    INVALID = (3, "Invalid", "The advisory has been determined to be invalid.")
+    MODIFIED = (4, "Modified", "The advisory has been modified since publication.")
+    RESERVED = (5, "Reserved", "An identifier has been reserved but details are not yet published.")
+    REJECTED = (6, "Rejected", "The CVE or advisory has been rejected.")
+    WITHDRAWN = (7, "Withdrawn", "The advisory has been withdrawn by publisher.")
+
+    # NVD specific status
+    RECEIVED = (8, "Received", "NVD has received the vulnerability record.")
+    AWAITING_ANALYSIS = (9, "Awaiting Analysis", "The vulnerability is awaiting NVD analysis.")
+    UNDERGOING_ANALYSIS = (
+        10,
+        "Undergoing Analysis",
+        "NVD is currently analyzing the vulnerability.",
+    )
+    ANALYZED = (11, "Analyzed", "NVD analysis has been completed.")
+    DEFERRED = (12, "Deferred", "NVD has postponed analysis of the vulnerability.")
+
+    def __new__(cls, value, label, description):
+        obj = int.__new__(cls, value)
+        obj._value_ = value
+        obj.label = label
+        obj.description = description
+        return obj
 
     @classmethod
     def _missing_(cls, value):

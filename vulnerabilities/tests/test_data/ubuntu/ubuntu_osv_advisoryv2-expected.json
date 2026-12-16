@@ -5,22 +5,7 @@
       "CVE-2001-1593"
     ],
     "summary": "Jakub Wilk found that a2ps, a tool to convert text and other types of files to PostScript, insecurely used a temporary file in spy_user(). A local attacker could use this flaw to perform a symbolic link attack to modify an arbitrary file accessible to the user running a2ps.",
-    "affected_packages": [
-      {
-        "package": {
-          "type": "deb",
-          "namespace": "ubuntu",
-          "name": "a2ps",
-          "version": "",
-          "qualifiers": "arch=source&distro=trusty",
-          "subpath": ""
-        },
-        "affected_version_range": "vers:deb/1:4.14-1.1",
-        "fixed_version_range": "vers:deb/1:4.14-1.2",
-        "introduced_by_commit_patches": [],
-        "fixed_by_commit_patches": []
-      }
-    ],
+    "affected_packages": [],
     "references": [
       {
         "reference_id": "",
@@ -43,7 +28,7 @@
     ],
     "date_published": "2014-04-05T21:55:00+00:00",
     "weaknesses": [],
-    "status": "PUBLISHED",
+    "status": "WITHDRAWN",
     "url": "https://github.com/canonical/ubuntu-security-notices/blob/main/osv/cve/2001/UBUNTU-CVE-2001-1593.json"
   },
   {
@@ -156,36 +141,7 @@
       "CVE-2010-0751"
     ],
     "summary": "The ip_evictor function in ip_fragment.c in libnids before 1.24, as used in dsniff and possibly other products, allows remote attackers to cause a denial of service (NULL pointer dereference and crash) via crafted fragmented packets.",
-    "affected_packages": [
-      {
-        "package": {
-          "type": "deb",
-          "namespace": "ubuntu",
-          "name": "libnids",
-          "version": "",
-          "qualifiers": "arch=source&distro=trusty",
-          "subpath": ""
-        },
-        "affected_version_range": "vers:deb/<1.23-2",
-        "fixed_version_range": "vers:deb/1.23-2",
-        "introduced_by_commit_patches": [],
-        "fixed_by_commit_patches": []
-      },
-      {
-        "package": {
-          "type": "deb",
-          "namespace": "ubuntu",
-          "name": "libnids",
-          "version": "",
-          "qualifiers": "arch=source&distro=xenial",
-          "subpath": ""
-        },
-        "affected_version_range": "vers:deb/<1.23-2",
-        "fixed_version_range": "vers:deb/1.23-2",
-        "introduced_by_commit_patches": [],
-        "fixed_by_commit_patches": []
-      }
-    ],
+    "affected_packages": [],
     "references": [
       {
         "reference_id": "",
@@ -208,7 +164,7 @@
     ],
     "date_published": "2010-04-06T16:30:00+00:00",
     "weaknesses": [],
-    "status": "PUBLISHED",
+    "status": "WITHDRAWN",
     "url": "https://github.com/canonical/ubuntu-security-notices/blob/main/osv/cve/2010/UBUNTU-CVE-2010-0751.json"
   },
   {

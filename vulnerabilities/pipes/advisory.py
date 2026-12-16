@@ -314,6 +314,7 @@ def insert_advisory_v2(
             "original_advisory_text": advisory.original_advisory_text,
             "url": advisory.url,
             "precedence": precedence,
+            "status": advisory.status.value,
         }
 
         advisory_obj, created = AdvisoryV2.objects.get_or_create(
@@ -374,6 +375,10 @@ def insert_advisory_v2(
         advisory_obj._all_impacts_unfurled_at = cur
         advisory_obj._all_impacts_unfurled_successfully_at = cur
     advisory_obj.save()
+
+    # Withdrawn, Rejected or Invalid advisor do not affect any packages.
+    if advisory.status.name in ["WITHDRAWN", "REJECTED", "INVALID"]:
+        return advisory_obj
 
     for affected_pkg in advisory.affected_packages:
         impact = ImpactedPackage.objects.create(

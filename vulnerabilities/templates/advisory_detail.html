@@ -160,7 +160,14 @@ VulnerableCode Advisory Details - {{ advisory.advisory_id }}
                             </tr>
                             <tr>
                                 <td class="two-col-left">Status</td>
-                                <td class="two-col-right">{{ status }}</td>
+                                <td class="two-col-right">
+                                    <span
+                                        class="tag is-info is-hoverablem has-tooltip-multiline has-tooltip-black"
+                                        data-tooltip="{{ status_description }}"
+                                        style="margin-right: 8px;">
+                                        {{ status }}
+                                    </span>
+                                </td>
                             </tr>
 
                             <tr>

@@ -751,6 +751,7 @@ class AdvisoryDetails(VulnerableCodeDetailView):
                 "severity_vectors": severity_vectors,
                 "weaknesses": weaknesses_present_in_db,
                 "status": advisory.get_status_label,
+                "status_description": advisory.status_description,
                 "epss_data": epss_data,
             }
         )

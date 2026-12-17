@@ -51,7 +51,9 @@ from django.db.models import Prefetch
 from django.db.models import Q
 from django.db.models import Subquery
 from django.db.models.functions import Length
+from django.db.models.functions import Lower
 from django.db.models.functions import Trim
+from django.db.models.lookups import In
 from django.urls import reverse
 from django.utils import timezone
 from packageurl import PackageURL
@@ -86,6 +88,18 @@ models.CharField.register_lookup(Trim)
 
 # patch univers for missing entry
 RANGE_CLASS_BY_SCHEMES["apk"] = AlpineLinuxVersionRange
+
+
+class CaseInsensitiveIn(In):
+    lookup_name = "iin"
+
+    def process_lhs(self, compiler, connection, lhs=None):
+        lhs, params = super().process_lhs(compiler, connection, lhs)
+        return f"LOWER({lhs})", params
+
+    def get_prep_lookup(self):
+        value = super().get_prep_lookup()
+        return [v.lower() if isinstance(v, str) else v for v in value]
 
 
 class BaseQuerySet(models.QuerySet):
@@ -3717,10 +3731,10 @@ class PackageQuerySetV2(BaseQuerySet, PackageURLQuerySet):
         return self.all_vulnerable().values_list("package_url", flat=True)
 
     def filter_plain_purls(self, plain_purls=[]):
-        return PackageV2.objects.filter(plain_package_url__in=plain_purls)
+        return PackageV2.objects.filter(plain_package_url__iin=plain_purls)
 
     def filter_purls(self, purls=[]):
-        return PackageV2.objects.filter(package_url__in=purls)
+        return PackageV2.objects.filter(package_url__iin=purls)
 
     def from_purl(self, purl: Union[PackageURL, str]):
         """
@@ -3787,6 +3801,9 @@ class PackageV2(PackageURLMixin):
                     "version",
                 ]
             ),
+            # Index for case-insensitive ``__in`` lookup for API request.
+            models.Index(Lower("package_url"), name="idx_package_url_lower"),
+            models.Index(Lower("plain_package_url"), name="idx_plain_package_url_lower"),
         ]
 
     def __str__(self):
@@ -3907,6 +3924,10 @@ class PackageV2(PackageURLMixin):
     @cached_property
     def current_version(self):
         return self.version_class(self.version)
+
+
+PackageV2._meta.get_field("package_url").register_lookup(CaseInsensitiveIn)
+PackageV2._meta.get_field("plain_package_url").register_lookup(CaseInsensitiveIn)
 
 
 class ImpactedPackageAffecting(models.Model):

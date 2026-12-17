@@ -14,7 +14,7 @@ from pathlib import Path
 
 import git
 
-__version__ = "40.2.0"
+__version__ = "40.3.0"
 
 
 PROJECT_DIR = Path(__file__).resolve().parent

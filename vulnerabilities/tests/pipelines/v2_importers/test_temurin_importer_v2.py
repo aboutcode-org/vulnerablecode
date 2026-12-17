@@ -10,6 +10,7 @@
 from packageurl import PackageURL
 from univers.version_range import GenericVersionRange
 
+from vulnerabilities.pipelines.v2_importers.temurin_importer import TemurinImporterPipeline
 from vulnerabilities.pipelines.v2_importers.temurin_importer import extract_versions_by_major
 from vulnerabilities.pipelines.v2_importers.temurin_importer import parse_temurin_post
 
@@ -81,3 +82,8 @@ def test_parse_temurin_post_without_cves(tmp_path):
     md_file.write_text(SAMPLE_POST_NO_TABLE, encoding="utf-8")
 
     assert list(parse_temurin_post(md_file, tmp_path)) == []
+
+
+def test_temurin_pipeline_steps():
+    steps = TemurinImporterPipeline.steps()
+    assert len(steps) == 3

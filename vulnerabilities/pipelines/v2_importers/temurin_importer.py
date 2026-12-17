@@ -74,6 +74,14 @@ class TemurinImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
         for md_file in self._blog_posts():
             yield from parse_temurin_post(md_file, base_path)
 
+    def clean_downloads(self):
+        if self.vcs_response:
+            self.log("Removing cloned repository")
+            self.vcs_response.delete()
+
+    def on_failure(self):
+        self.clean_downloads()
+
 
 def extract_versions_by_major(title: str) -> dict[str, str]:
     """Map major version string (e.g. '8', '11') to full Temurin version from a post title."""

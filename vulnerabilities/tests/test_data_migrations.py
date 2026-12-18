@@ -1427,5 +1427,5 @@ class TestCleanAdvisorySeverityMigration(TestMigrations):
         self.advisory1.refresh_from_db()
         self.assertEqual(
             self.advisory1.unique_content_id,
-            "a15d4651cb05e3513c12263a11e34bd9103f68833cac8f7ffdbbd71b9cb4cf16",
+            "eb1fcf2bd7383f05a30439ea6c1cb32f261d3327faa0f17de108e75fd8758bed",
         )

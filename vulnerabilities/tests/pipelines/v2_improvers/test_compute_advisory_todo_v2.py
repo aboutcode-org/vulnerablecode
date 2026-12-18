@@ -388,6 +388,7 @@ class TestComputeToDo(TestCase):
             "advisory_id": "PLACEHOLDER_PARTIAL_CURATION_AVID",
             "aliases": ["CVE-000-000"],
             "summary": "[test5/test_id_5, test6/test_id_6]: Test summary",
+            "status": "PUBLISHED",
             "affected_packages": [
                 {
                     "package": {
@@ -493,6 +494,7 @@ class TestComputeToDo(TestCase):
             "advisory_id": "PLACEHOLDER_PARTIAL_CURATION_AVID",
             "aliases": ["CVE-000-000"],
             "summary": "[test1/test_id, test5/test_id_5]: Test summary",
+            "status": "PUBLISHED",
             "affected_packages": [
                 {
                     "package": {
@@ -551,6 +553,7 @@ class TestComputeToDo(TestCase):
             "advisory_id": "PLACEHOLDER_PARTIAL_CURATION_AVID",
             "aliases": ["CVE-000-000"],
             "summary": "[test1/test_id, test7/test_id_5]: Test summary",
+            "status": "PUBLISHED",
             "affected_packages": [
                 {
                     "package": {
@@ -626,6 +629,7 @@ class TestComputeToDo(TestCase):
             "advisory_id": "PLACEHOLDER_PARTIAL_CURATION_AVID",
             "aliases": ["CVE-000-000"],
             "summary": "[test1/test_id, test8/test_id_5]: Test summary",
+            "status": "PUBLISHED",
             "affected_packages": [
                 {
                     "package": {

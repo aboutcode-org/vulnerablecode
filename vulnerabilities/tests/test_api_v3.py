@@ -17,8 +17,10 @@ from rest_framework import status
 from rest_framework.test import APIClient
 from rest_framework.test import APITestCase
 from univers.version_range import PypiVersionRange
+from univers.version_range import VersionRange
 
 from vulnerabilities.importer import AdvisoryDataV2
+from vulnerabilities.importer import AdvisoryStatus
 from vulnerabilities.importer import AffectedPackageV2
 from vulnerabilities.importer import PackageCommitPatchData
 from vulnerabilities.models import AdvisorySet
@@ -29,6 +31,9 @@ from vulnerabilities.models import ImpactedPackageAffecting
 from vulnerabilities.models import PackageV2
 from vulnerabilities.pipelines.v2_improvers.group_advisories_for_packages import (
     GroupAdvisoriesForPackages,
+)
+from vulnerabilities.pipelines.v2_improvers.mark_unfurl_version_range import (
+    MarkUnfurlVersionRangePipeline,
 )
 from vulnerabilities.pipes.advisory import insert_advisory_v2
 from vulnerabilities.tests.pipelines import TestLogger
@@ -939,3 +944,115 @@ class APIV3TestCaseCuratedAdvisory(APITestCase):
 
         self.assertEqual(results["is_curation"], False)
         self.assertEqual(results["curating_advisories"], [])
+
+
+class APIV3WithdrawnTestCase(APITestCase):
+    def setUp(self):
+        self.logger = TestLogger()
+        self.advisory1 = AdvisoryDataV2(
+            summary="Test advisory old",
+            aliases=["CVE-2025-0001"],
+            references=[],
+            severities=[],
+            weaknesses=[],
+            affected_packages=[
+                AffectedPackageV2(
+                    package=PackageURL.from_string("pkg:npm/foobar"),
+                    affected_version_range=VersionRange.from_string("vers:npm/>=3.2.1|<=4.0.0"),
+                    fixed_version_range=VersionRange.from_string("vers:npm/4.0.1"),
+                    introduced_by_commit_patches=[],
+                    fixed_by_commit_patches=[],
+                ),
+            ],
+            patches=[],
+            advisory_id="GHSA-1234",
+            url="https://example.com/advisory",
+        )
+
+        self.advisory2 = AdvisoryDataV2(
+            summary="Test advisory new",
+            aliases=["CVE-2025-0001"],
+            references=[],
+            severities=[],
+            weaknesses=[],
+            affected_packages=[
+                AffectedPackageV2(
+                    package=PackageURL.from_string("pkg:npm/foobar"),
+                    affected_version_range=VersionRange.from_string("vers:npm/>=3.2.1|<=4.0.0"),
+                    fixed_version_range=VersionRange.from_string("vers:npm/4.0.1"),
+                    introduced_by_commit_patches=[],
+                    fixed_by_commit_patches=[],
+                ),
+            ],
+            patches=[],
+            advisory_id="GHSA-1234",
+            status=AdvisoryStatus("Withdrawn"),
+            url="https://example.com/advisory",
+        )
+
+        adv1 = insert_advisory_v2(
+            advisory=self.advisory1,
+            pipeline_id="test_pipeline_v2",
+            logger=self.logger.write,
+            datasource_id="test",
+        )
+
+        adv1.impacted_packages.all().update(last_range_unfurl_at=timezone.now())
+        pipeline = MarkUnfurlVersionRangePipeline()
+        pipeline.execute()
+
+        self.client = APIClient(enforce_csrf_checks=True)
+        self.allow_request_patcher = patch(
+            "vulnerabilities.throttling.PermissionBasedUserRateThrottle.allow_request",
+            return_value=True,
+        )
+        self.allow_request_patcher.start()
+        self.addCleanup(self.allow_request_patcher.stop)
+
+        self.anon_patcher = patch(
+            "rest_framework.throttling.AnonRateThrottle.allow_request",
+            return_value=True,
+        )
+        self.anon_patcher.start()
+        self.addCleanup(self.anon_patcher.stop)
+
+    def test_withdrawn_advisory_update(self):
+        url = reverse("package-v3-list")
+        response = self.client.post(
+            url,
+            data={
+                "purls": ["pkg:npm/foobar@3.2.1"],
+                "details": False,
+            },
+            format="json",
+            HTTP_USER_AGENT="VCIO_API_AGENT",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        results = response.data["results"]
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0], "pkg:npm/foobar@3.2.1")
+
+        adv1 = insert_advisory_v2(
+            advisory=self.advisory2,
+            pipeline_id="test_pipeline_v2",
+            logger=self.logger.write,
+            datasource_id="test",
+        )
+        adv1.impacted_packages.all().update(last_range_unfurl_at=timezone.now())
+        pipeline = MarkUnfurlVersionRangePipeline()
+        pipeline.execute()
+
+        response = self.client.post(
+            url,
+            data={
+                "purls": ["pkg:npm/foobar@3.2.1"],
+                "details": False,
+            },
+            format="json",
+            HTTP_USER_AGENT="VCIO_API_AGENT",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        results = response.data["results"]
+        self.assertEqual(len(results), 0)

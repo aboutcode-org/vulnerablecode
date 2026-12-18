@@ -25,6 +25,7 @@ from univers.versions import InvalidVersion
 from univers.versions import SemverVersion
 
 from vulnerabilities.importer import AdvisoryDataV2
+from vulnerabilities.importer import AdvisoryStatus
 from vulnerabilities.importer import AffectedPackageV2
 from vulnerabilities.importer import PackageCommitPatchData
 from vulnerabilities.importer import PatchData
@@ -86,6 +87,13 @@ def parse_advisory_data_v3(
     date_published = get_published_date(raw_data=raw_data)
     severities = list(get_severities(raw_data=raw_data, url=advisory_url))
     references = get_references_v2(raw_data=raw_data)
+    withdrawn = raw_data.get("withdrawn")
+    withdrawn_date = dateparser.parse(withdrawn) if withdrawn else None
+    status = (
+        AdvisoryStatus.WITHDRAWN
+        if withdrawn_date and withdrawn_date > date_published
+        else AdvisoryStatus.PUBLISHED
+    )
 
     patches = []
     affected_packages = []
@@ -220,6 +228,7 @@ def parse_advisory_data_v3(
             date_published=date_published,
             weaknesses=weaknesses,
             patches=patches,
+            status=status,
             url=advisory_url,
             original_advisory_text=advisory_text
             or json.dumps(raw_data, indent=2, ensure_ascii=False),

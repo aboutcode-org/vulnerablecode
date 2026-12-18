@@ -116,6 +116,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://secdb.alpinelinux.org/v3.11/"
   },
   {
@@ -235,6 +236,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://secdb.alpinelinux.org/v3.11/"
   },
   {
@@ -255,6 +257,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://secdb.alpinelinux.org/v3.11/"
   },
   {
@@ -374,6 +377,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://secdb.alpinelinux.org/v3.11/"
   },
   {
@@ -494,6 +498,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://secdb.alpinelinux.org/v3.11/"
   }
 ]

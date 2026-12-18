@@ -83,3 +83,16 @@ def humanize_interval(minutes):
 
     unit = "hour" if value == 1 else "hours"
     return f"{value} {unit}"
+
+
+@register.simple_tag
+def status_color(status):
+    status = status.lower().strip()
+    color = "is-info"
+
+    if status in ["withdrawn", "rejected", "invalid", "disputed"]:
+        color = "is-danger"
+    elif status in ["modified", "reserved", "deferred"]:
+        color = "is-warning"
+
+    return color

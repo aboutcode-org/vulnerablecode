@@ -21,6 +21,7 @@ from dateutil import parser as dateparser
 
 from vulnerabilities import severity_systems
 from vulnerabilities.importer import AdvisoryDataV2
+from vulnerabilities.importer import AdvisoryStatus
 from vulnerabilities.importer import ReferenceV2
 from vulnerabilities.importer import VulnerabilitySeverity
 from vulnerabilities.pipelines import VulnerableCodeBaseImporterPipelineV2
@@ -172,6 +173,10 @@ class CveItem:
         return self.cve_item["cve"]["id"]
 
     @property
+    def cve_status(self):
+        return AdvisoryStatus(self.cve_item["cve"]["vulnStatus"])
+
+    @property
     def summary(self):
         """
         Return a descriptive summary.
@@ -318,6 +323,7 @@ class CveItem:
             ),
             weaknesses=self.weaknesses,
             severities=self.severities,
+            status=self.cve_status,
             url=f"https://nvd.nist.gov/vuln/detail/{self.cve_id}",
             original_advisory_text=json.dumps(self.cve_item, indent=2, ensure_ascii=False),
         )

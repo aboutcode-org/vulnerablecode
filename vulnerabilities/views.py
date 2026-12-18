@@ -750,7 +750,8 @@ class AdvisoryDetails(VulnerableCodeDetailView):
                 "aliases": list(advisory.aliases.all()),
                 "severity_vectors": severity_vectors,
                 "weaknesses": weaknesses_present_in_db,
-                "status": advisory.get_status_label,
+                "status": advisory.get_status_display,
+                "status_description": advisory.status_description,
                 "epss_data": epss_data,
             }
         )

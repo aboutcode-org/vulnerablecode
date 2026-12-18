@@ -35,6 +35,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -73,6 +74,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -111,6 +113,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -149,6 +152,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -187,6 +191,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -225,6 +230,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -262,18 +268,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.2022.mp4.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2022.mp4.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -311,18 +318,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.2022.mp4.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2022.mp4.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -360,18 +368,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.2021.resolver.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2021.resolver.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -410,6 +419,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -448,6 +458,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -486,6 +497,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -524,6 +536,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -562,6 +575,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -599,18 +613,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.2018.mp4.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2018.mp4.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -648,18 +663,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.2017.ranges.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2017.ranges.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -697,28 +713,29 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.2016.write.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2016.write.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2016.write2.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2016.write2.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -757,6 +774,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -795,6 +813,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -833,6 +852,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -871,6 +891,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -908,18 +929,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.2014.starttls.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2014.starttls.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -957,18 +979,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.2014.spdy2.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2014.spdy2.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1006,18 +1029,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.2014.spdy.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2014.spdy.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1055,18 +1079,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.2013.space.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2013.space.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1104,28 +1129,29 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.2013.chunked.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2013.chunked.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2013.proxy.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2013.proxy.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1163,18 +1189,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.2013.chunked.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2013.chunked.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1213,6 +1240,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1250,18 +1278,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.2012.mp4.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2012.mp4.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1299,18 +1328,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.2012.memory.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.2012.memory.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1344,6 +1374,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1377,6 +1408,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1410,6 +1442,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1437,6 +1470,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1470,6 +1504,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1504,18 +1539,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.cve-2009-3555.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.cve-2009-3555.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1549,6 +1585,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1583,18 +1620,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.180065.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.180065.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   },
   {
@@ -1627,18 +1665,19 @@
     "patches": [
       {
         "patch_url": "https://nginx.org/download/patch.null.pointer.txt",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       },
       {
         "patch_url": "https://nginx.org/download/patch.null.pointer.txt.asc",
-        "patch_text": null,
+        "patch_text": "",
         "patch_checksum": null
       }
     ],
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://nginx.org/en/security_advisories.html"
   }
 ]

@@ -3351,11 +3351,6 @@ class AdvisoryV2(models.Model):
         return self.avid
 
     @property
-    def get_status_label(self):
-        label_by_status = {choice[0]: choice[1] for choice in VulnerabilityStatusType.choices}
-        return label_by_status.get(self.status) or VulnerabilityStatusType.PUBLISHED.label
-
-    @property
     def status_description(self):
         return AdvisoryStatus(self.status).description
 

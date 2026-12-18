@@ -133,6 +133,7 @@ class AdvisoryV3Serializer(serializers.ModelSerializer):
     related_ssvc_trees = serializers.SerializerMethodField()
     todo_count = serializers.IntegerField(read_only=True)
     curating_advisories = serializers.SerializerMethodField()
+    status = serializers.CharField(source="get_status_display", read_only=True)
 
     def get_related_ssvc_trees(self, obj):
         seen = set()
@@ -188,6 +189,7 @@ class AdvisoryV3Serializer(serializers.ModelSerializer):
             "todo_count",
             "is_curation",
             "curating_advisories",
+            "status",
         ]
 
 
@@ -411,6 +413,7 @@ class AffectedByAdvisoryV3Serializer(AdvisoryV3Serializer):
             "todo_count",
             "is_curation",
             "curating_advisories",
+            "status",
         ]
 
 
@@ -738,6 +741,7 @@ def get_affected_advisories_bulk(packages, max_advisories, base_url, reachabilit
             "primary_advisory__advisory_id",
             "primary_advisory__datasource_id",
             "primary_advisory__is_curation",
+            "primary_advisory__status",
         )
     )
 
@@ -886,6 +890,7 @@ def get_affected_advisories_bulk(packages, max_advisories, base_url, reachabilit
                     "todo_count": adv.primary_adv_todo_count,
                     "is_curation": primary.is_curation,
                     "curating_advisories": curating_advisories,
+                    "status": primary.get_status_display(),
                 }
             )
 
@@ -1021,6 +1026,7 @@ def get_affected_advisories_bulk(packages, max_advisories, base_url, reachabilit
                     "todo_count": advisory.todo_count,
                     "is_curation": advisory.is_curation,
                     "curating_advisories": curating_advisories,
+                    "status": advisory.get_status_display(),
                 }
             )
 

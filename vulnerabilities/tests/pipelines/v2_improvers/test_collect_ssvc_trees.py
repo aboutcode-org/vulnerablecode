@@ -12,6 +12,7 @@ from datetime import datetime
 import pytest
 
 from vulnerabilities.models import SSVC
+from vulnerabilities.models import AdvisoryAlias
 from vulnerabilities.models import AdvisorySeverity
 from vulnerabilities.models import AdvisoryV2
 from vulnerabilities.pipelines.v2_importers.vulnrichment_importer import VulnrichImporterPipeline
@@ -154,3 +155,121 @@ def test_collect_ssvc_idempotent(
     pipeline.collect_ssvc_data()
 
     assert SSVC.objects.filter(source_advisory=vulnrichment_advisory).count() == 1
+
+
+@pytest.mark.django_db
+def test_collect_ssvc_links_direct_and_alias_related_advisories(
+    vulnrichment_advisory,
+    ssvc_severity,
+    related_advisory,
+):
+    alias_related = AdvisoryV2.objects.create(
+        datasource_id="ghsa",
+        advisory_id="GHSA-1111-2222-3333",
+        avid="ghsa/GHSA-1111-2222-3333",
+        url="https://example.com/ghsa/GHSA-1111-2222-3333",
+        unique_content_id="unique-alias-match",
+        is_latest=True,
+        pipeline_id="github_importer_v2",
+    )
+    alias_obj = AdvisoryAlias.objects.create(alias=vulnrichment_advisory.advisory_id)
+    alias_related.aliases.add(alias_obj)
+
+    unrelated = AdvisoryV2.objects.create(
+        datasource_id="nvd",
+        advisory_id="CVE-2024-9999",
+        avid="nvd/CVE-2024-9999",
+        url="https://example.com/nvd/CVE-2024-9999",
+        unique_content_id="unique-unrelated",
+        is_latest=True,
+        pipeline_id="nvd_importer_v2",
+    )
+    unrelated.aliases.add(AdvisoryAlias.objects.create(alias="GHSA-9999-9999-9999"))
+
+    pipeline = CollectSSVCPipeline()
+    pipeline.collect_ssvc_data()
+
+    ssvc = SSVC.objects.get(source_advisory=vulnrichment_advisory)
+    related_ids = set(ssvc.related_advisories.values_list("id", flat=True))
+
+    assert related_ids == {related_advisory.id, alias_related.id}
+    assert vulnrichment_advisory.id not in related_ids
+    assert unrelated.id not in related_ids
+
+
+@pytest.mark.django_db
+def test_collect_ssvc_updates_existing_ssvc_row(
+    vulnrichment_advisory,
+    ssvc_severity,
+    related_advisory,
+):
+    existing = SSVC.objects.create(
+        source_advisory=vulnrichment_advisory,
+        vector=ssvc_severity.scoring_elements,
+        options=[],
+        decision="Track",
+    )
+
+    pipeline = CollectSSVCPipeline()
+    pipeline.collect_ssvc_data()
+
+    existing.refresh_from_db()
+    assert SSVC.objects.filter(source_advisory=vulnrichment_advisory).count() == 1
+    assert existing.decision == "Act"
+    assert len(existing.options) == 6
+    assert set(existing.related_advisories.values_list("id", flat=True)) == {related_advisory.id}
+
+
+@pytest.mark.django_db
+def test_collect_ssvc_links_related_advisories_across_batches(ssvc_scoring_system):
+    vector = "SSVCv2/E:A/A:Y/T:T/P:E/B:I/M:H/D:C"
+    expected_links = {}
+
+    for i in range(5):
+        cve_id = f"CVE-2024-200{i}"
+        source = AdvisoryV2.objects.create(
+            datasource_id=VulnrichImporterPipeline.pipeline_id,
+            advisory_id=cve_id,
+            avid=f"vulnrichment/{cve_id}",
+            url="https://example.com/vulnrichment/" + cve_id,
+            unique_content_id=f"src-{i}",
+            is_latest=True,
+            pipeline_id="vulnrichment_importer_v2",
+        )
+        sev = AdvisorySeverity.objects.create(
+            scoring_system=ssvc_scoring_system,
+            scoring_elements=vector,
+        )
+        source.severities.add(sev)
+
+        direct_rel = AdvisoryV2.objects.create(
+            datasource_id="nvd",
+            advisory_id=cve_id,
+            avid=f"nvd/{cve_id}",
+            url="https://example.com/nvd/" + cve_id,
+            unique_content_id=f"nvd-{i}",
+            is_latest=True,
+            pipeline_id="nvd_importer_v2",
+        )
+
+        alias_rel = AdvisoryV2.objects.create(
+            datasource_id="ghsa",
+            advisory_id=f"GHSA-0000-0000-000{i}",
+            avid=f"ghsa/GHSA-0000-0000-000{i}",
+            url="https://example.com/ghsa/" + str(i),
+            unique_content_id=f"ghsa-{i}",
+            is_latest=True,
+            pipeline_id="github_importer_v2",
+        )
+        alias_rel.aliases.add(AdvisoryAlias.objects.create(alias=cve_id))
+
+        expected_links[source.id] = {direct_rel.id, alias_rel.id}
+
+    pipeline = CollectSSVCPipeline()
+    pipeline.batch_size = 2
+    pipeline.collect_ssvc_data()
+
+    for source_id, expected_related_ids in expected_links.items():
+        ssvc = SSVC.objects.get(source_advisory_id=source_id)
+        actual_related_ids = set(ssvc.related_advisories.values_list("id", flat=True))
+        assert actual_related_ids == expected_related_ids

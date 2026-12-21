@@ -13,6 +13,7 @@ import functools
 import logging
 import traceback
 import xml.etree.ElementTree as ET
+from enum import IntEnum
 from typing import Iterable
 from typing import List
 from typing import Mapping
@@ -646,6 +647,42 @@ class AdvisoryData:
         return cls(**transformed)
 
 
+class AdvisoryStatus(IntEnum):
+    PUBLISHED = (1, "Published", "The advisory has been publicly published.")
+    DISPUTED = (2, "Disputed", "The validity or accuracy of the advisory is disputed.")
+    INVALID = (3, "Invalid", "The advisory has been determined to be invalid.")
+    MODIFIED = (4, "Modified", "The advisory has been modified since publication.")
+    RESERVED = (5, "Reserved", "An identifier has been reserved but details are not yet published.")
+    REJECTED = (6, "Rejected", "The CVE or advisory has been rejected.")
+    WITHDRAWN = (7, "Withdrawn", "The advisory has been withdrawn by publisher.")
+
+    # NVD specific status
+    RECEIVED = (8, "Received", "NVD has received the vulnerability record.")
+    AWAITING_ANALYSIS = (9, "Awaiting Analysis", "The vulnerability is awaiting NVD analysis.")
+    UNDERGOING_ANALYSIS = (
+        10,
+        "Undergoing Analysis",
+        "NVD is currently analyzing the vulnerability.",
+    )
+    ANALYZED = (11, "Analyzed", "NVD analysis has been completed.")
+    DEFERRED = (12, "Deferred", "NVD has postponed analysis of the vulnerability.")
+
+    def __new__(cls, value, label, description):
+        obj = int.__new__(cls, value)
+        obj._value_ = value
+        obj.label = label
+        obj.description = description
+        return obj
+
+    @classmethod
+    def _missing_(cls, value):
+        if isinstance(value, str):
+            normalized = value.strip().upper().replace(" ", "_")
+            if normalized in cls.__members__:
+                return cls[normalized]
+        return super()._missing_(value)
+
+
 @dataclasses.dataclass(order=True)
 class AdvisoryDataV2:
     """
@@ -663,6 +700,7 @@ class AdvisoryDataV2:
     severities: List[VulnerabilitySeverity] = dataclasses.field(default_factory=list)
     url: Optional[str] = None
     original_advisory_text: Optional[str] = None
+    status: AdvisoryStatus = AdvisoryStatus.PUBLISHED
 
     def __post_init__(self):
         if not self.advisory_id:
@@ -673,6 +711,8 @@ class AdvisoryDataV2:
             )
         if self.summary:
             self.summary = clean_summary(self.summary)
+        if not isinstance(self.status, AdvisoryStatus):
+            self.status = AdvisoryStatus(self.status)
 
     def to_dict(self):
         return {
@@ -685,12 +725,14 @@ class AdvisoryDataV2:
             "severities": [sev.to_dict() for sev in self.severities],
             "date_published": self.date_published.isoformat() if self.date_published else None,
             "weaknesses": self.weaknesses,
+            "status": self.status.name,
             "url": self.url if self.url else "",
         }
 
     @classmethod
     def from_dict(cls, advisory_data):
         date_published = advisory_data["date_published"]
+        raw_status = advisory_data.get("status")
         transformed = {
             "advisory_id": advisory_data["advisory_id"],
             "aliases": advisory_data["aliases"],
@@ -709,6 +751,7 @@ class AdvisoryDataV2:
             "severities": [
                 VulnerabilitySeverity.from_dict(sev) for sev in advisory_data.get("severities", [])
             ],
+            "status": AdvisoryStatus(raw_status) if raw_status else AdvisoryStatus.PUBLISHED,
             "url": advisory_data.get("url") or None,
         }
         return cls(**transformed)

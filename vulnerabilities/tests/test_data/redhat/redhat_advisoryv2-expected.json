@@ -218,6 +218,7 @@
     ],
     "date_published": "2025-01-02T20:02:49+00:00",
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://security.access.redhat.com/data/csaf/v2/advisories/2025/rhba-2024_11505.json"
   },
   {
@@ -299,6 +300,7 @@
     ],
     "date_published": "2025-01-20T12:54:15+00:00",
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://security.access.redhat.com/data/csaf/v2/advisories/2025/rhba-2025_0409.json"
   },
   {
@@ -335,6 +337,7 @@
     ],
     "date_published": "2025-02-24T03:42:46+00:00",
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://security.access.redhat.com/data/csaf/v2/advisories/2025/rhba-2025_1079.json"
   },
   {
@@ -399,6 +402,7 @@
     ],
     "date_published": "2025-03-06T00:26:51+00:00",
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://security.access.redhat.com/data/csaf/v2/advisories/2025/rhea-2025_2418.json"
   },
   {
@@ -777,6 +781,7 @@
     ],
     "date_published": "2010-01-04T17:58:00+00:00",
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://security.access.redhat.com/data/csaf/v2/advisories/2010/rhsa-2010_0002.json"
   },
   {
@@ -1575,6 +1580,7 @@
     ],
     "date_published": "2025-01-01T09:32:24+00:00",
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://security.access.redhat.com/data/csaf/v2/advisories/2025/rhsa-2025_0002.json"
   }
 ]

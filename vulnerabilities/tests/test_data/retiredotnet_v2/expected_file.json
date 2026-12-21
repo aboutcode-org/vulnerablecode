@@ -102,6 +102,7 @@
     "severities": [],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://github.com/RetireNet/Packages/blob/master/12.json"
   }
 ]

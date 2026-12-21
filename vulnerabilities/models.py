@@ -71,6 +71,7 @@ from univers.versions import Version
 import vulnerablecode
 from vulnerabilities import utils
 from vulnerabilities.importer import AdvisoryDataV2
+from vulnerabilities.importer import AdvisoryStatus
 from vulnerabilities.severity_systems import EPSS
 from vulnerabilities.severity_systems import SCORING_SYSTEMS
 from vulnerabilities.utils import compute_patch_checksum
@@ -242,14 +243,6 @@ class VulnerabilitySeverity(models.Model):
 
 # FIXME: Remove when migration from Vulnerability to Advisory is completed
 class VulnerabilityStatusType(models.IntegerChoices):
-    """List of vulnerability statuses."""
-
-    PUBLISHED = 1, "Published"
-    DISPUTED = 2, "Disputed"
-    INVALID = 3, "Invalid"
-
-
-class AdvisoryStatusType(models.IntegerChoices):
     """List of vulnerability statuses."""
 
     PUBLISHED = 1, "Published"
@@ -3141,6 +3134,12 @@ class AdvisorySetMember(models.Model):
         ]
 
 
+AdvisoryStatusType = models.IntegerChoices(
+    "AdvisoryStatusType",
+    [(member.name, member.value) for member in AdvisoryStatus],
+)
+
+
 class AdvisoryV2(models.Model):
     """
     An advisory represents data directly obtained from upstream transformed
@@ -3352,9 +3351,8 @@ class AdvisoryV2(models.Model):
         return self.avid
 
     @property
-    def get_status_label(self):
-        label_by_status = {choice[0]: choice[1] for choice in VulnerabilityStatusType.choices}
-        return label_by_status.get(self.status) or VulnerabilityStatusType.PUBLISHED.label
+    def status_description(self):
+        return AdvisoryStatus(self.status).description
 
     def get_absolute_url(self):
         """
@@ -3382,6 +3380,7 @@ class AdvisoryV2(models.Model):
                 [sev.to_vulnerability_severity_data() for sev in self.severities.all()]
             ),
             url=self.url,
+            status=AdvisoryStatus(self.status),
         )
 
     @property

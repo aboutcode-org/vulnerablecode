@@ -24,6 +24,9 @@ from vulnerabilities.pipelines.v2_improvers import (
 from vulnerabilities.pipelines.v2_improvers import mark_unfurl_version_range
 from vulnerabilities.pipelines.v2_improvers import reference_collect_commits
 from vulnerabilities.pipelines.v2_improvers import relate_severities
+from vulnerabilities.pipelines.v2_improvers import (
+    remove_duplicate_advisories as remove_duplicate_advisories_v2,
+)
 from vulnerabilities.pipelines.v2_improvers import unfurl_version_range as unfurl_version_range_v2
 from vulnerabilities.utils import create_registry
 
@@ -43,5 +46,6 @@ IMPROVERS_REGISTRY = create_registry(
         enhance_with_github_poc.GithubPocsImproverPipeline,
         mark_unfurl_version_range.MarkUnfurlVersionRangePipeline,
         group_advisories_for_packages_v2.GroupAdvisoriesForPackages,
+        remove_duplicate_advisories_v2.RemoveDuplicateAdvisoriesPipeline,
     ]
 )

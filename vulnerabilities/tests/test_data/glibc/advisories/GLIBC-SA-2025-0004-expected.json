@@ -52,6 +52,7 @@
     "severities": [],
     "date_published": "2025-06-05T00:00:00+00:00",
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://sourceware.org/git/glibc.git"
   }
 ]

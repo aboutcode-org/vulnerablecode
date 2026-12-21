@@ -19,6 +19,7 @@ from univers.version_range import VersionRange
 from vulnerabilities import models
 from vulnerabilities.importer import AdvisoryData
 from vulnerabilities.importer import AdvisoryDataV2
+from vulnerabilities.importer import AdvisoryStatus
 from vulnerabilities.importer import AffectedPackage
 from vulnerabilities.importer import AffectedPackageV2
 from vulnerabilities.importer import PackageCommitPatchData
@@ -29,6 +30,10 @@ from vulnerabilities.models import AdvisorySeverity
 from vulnerabilities.models import AdvisoryV2
 from vulnerabilities.models import AdvisoryWeakness
 from vulnerabilities.models import PackageCommitPatch
+from vulnerabilities.models import PackageV2
+from vulnerabilities.pipelines.v2_improvers.mark_unfurl_version_range import (
+    MarkUnfurlVersionRangePipeline,
+)
 from vulnerabilities.pipes.advisory import get_or_create_advisory_aliases
 from vulnerabilities.pipes.advisory import get_or_create_advisory_package_commit_patches
 from vulnerabilities.pipes.advisory import get_or_create_advisory_references
@@ -337,3 +342,76 @@ class TestLatestAdvisoryV2(TestCase):
         adv_new = AdvisoryV2.objects.get(avid="test/GHSA-1234", is_latest=True)
         self.assertEqual("Test advisory old", adv_old.summary)
         self.assertEqual("Test advisory new", adv_new.summary)
+
+
+class TestWithdrawnAdvisoryV2(TestCase):
+    def setUp(self):
+        self.logger = TestLogger()
+        self.advisory1 = AdvisoryDataV2(
+            summary="Test advisory old",
+            aliases=["CVE-2025-0001"],
+            references=[],
+            severities=[],
+            weaknesses=[],
+            affected_packages=[
+                AffectedPackageV2(
+                    package=PackageURL.from_string("pkg:npm/foobar"),
+                    affected_version_range=VersionRange.from_string("vers:npm/>=3.2.1|<=4.0.0"),
+                    fixed_version_range=VersionRange.from_string("vers:npm/4.0.1"),
+                    introduced_by_commit_patches=[],
+                    fixed_by_commit_patches=[],
+                ),
+            ],
+            patches=[],
+            advisory_id="GHSA-1234",
+            url="https://example.com/advisory",
+        )
+
+        self.advisory2 = AdvisoryDataV2(
+            summary="Test advisory new",
+            aliases=["CVE-2025-0001"],
+            references=[],
+            severities=[],
+            weaknesses=[],
+            affected_packages=[
+                AffectedPackageV2(
+                    package=PackageURL.from_string("pkg:npm/foobar"),
+                    affected_version_range=VersionRange.from_string("vers:npm/>=3.2.1|<=4.0.0"),
+                    fixed_version_range=VersionRange.from_string("vers:npm/4.0.1"),
+                    introduced_by_commit_patches=[],
+                    fixed_by_commit_patches=[],
+                ),
+            ],
+            patches=[],
+            advisory_id="GHSA-1234",
+            status=AdvisoryStatus("Withdrawn"),
+            url="https://example.com/advisory",
+        )
+
+        adv1 = insert_advisory_v2(
+            advisory=self.advisory1,
+            pipeline_id="test_pipeline_v2",
+            logger=self.logger.write,
+            datasource_id="test",
+        )
+
+        adv1.impacted_packages.all().update(last_range_unfurl_at=timezone.now())
+        pipeline = MarkUnfurlVersionRangePipeline()
+        pipeline.execute()
+
+    def test_withdrawn_advisory_update(self):
+        affected_package_count = PackageV2.objects.all_vulnerable().count()
+        self.assertEqual(2, affected_package_count)
+
+        adv1 = insert_advisory_v2(
+            advisory=self.advisory2,
+            pipeline_id="test_pipeline_v2",
+            logger=self.logger.write,
+            datasource_id="test",
+        )
+
+        adv1.impacted_packages.all().update(last_range_unfurl_at=timezone.now())
+        pipeline = MarkUnfurlVersionRangePipeline()
+        pipeline.execute()
+        withdrawn_affected_package_count = PackageV2.objects.all_vulnerable().count()
+        self.assertEqual(0, withdrawn_affected_package_count)

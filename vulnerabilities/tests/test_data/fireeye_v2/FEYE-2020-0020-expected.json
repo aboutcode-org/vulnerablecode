@@ -33,6 +33,7 @@
     ],
     "date_published": null,
     "weaknesses": [],
+    "status": "PUBLISHED",
     "url": "https://github.com/mandiant/Vulnerability-Disclosures/blob/master/FEYE-2020-0020.md"
   }
 ]

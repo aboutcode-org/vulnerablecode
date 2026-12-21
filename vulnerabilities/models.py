@@ -3756,6 +3756,8 @@ class PackageV2(PackageURLMixin):
     A software package with related vulnerabilities.
     """
 
+    id = models.BigAutoField(primary_key=True)
+
     package_url = models.CharField(
         max_length=1000,
         null=False,

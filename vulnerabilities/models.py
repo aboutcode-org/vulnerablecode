@@ -3651,7 +3651,7 @@ class PackageQuerySetV2(BaseQuerySet, PackageURLQuerySet):
         """Return queryset of Packages for a list of PURLs, bulk create any that do not already exist."""
 
         packages_to_create = []
-        normalize_purls = []
+        normalized_purl_package_map = {}
 
         for purl in purls:
             purl_dict = purl_to_dict(purl)
@@ -3664,8 +3664,16 @@ class PackageQuerySetV2(BaseQuerySet, PackageURLQuerySet):
             purl_dict["package_url"] = str(normalized)
             purl_dict["plain_package_url"] = str(utils.plain_purl(normalized))
 
-            normalize_purls.append(str(normalized))
-            packages_to_create.append(PackageV2(**purl_dict))
+            normalized_purl_package_map[str(normalized)] = PackageV2(**purl_dict)
+
+        normalized_purls = normalized_purl_package_map.keys()
+        existing_purls = PackageV2.objects.filter(package_url__in=normalized_purls).values_list(
+            "package_url", flat=True
+        )
+
+        packages_to_create = [
+            v for k, v in normalized_purl_package_map.items() if k not in existing_purls
+        ]
 
         try:
             PackageV2.objects.bulk_create(packages_to_create, ignore_conflicts=True)
@@ -3673,7 +3681,7 @@ class PackageQuerySetV2(BaseQuerySet, PackageURLQuerySet):
             logging.error(f"Error creating PackageV2: {e} \n {traceback_format_exc()}")
             return []
 
-        return PackageV2.objects.filter(package_url__in=normalize_purls)
+        return PackageV2.objects.filter(package_url__in=normalized_purls)
 
     def only_vulnerable(self):
         return self._vulnerable()

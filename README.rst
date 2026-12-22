@@ -182,13 +182,13 @@ Communications Networks, Content and Technology under grant agreement No 1010695
     :height: 40
     :alt: Europa logo
 
-.. |aboutcode| image:: https://aboutcode.org/wp-content/uploads/2023/10/AboutCode.svg
+.. |aboutcode| image:: https://aboutcode.org/img/AboutCode.svg
     :target: https://aboutcode.org/
     :height: 30
     :alt: AboutCode logo
 
-.. |swiss| image:: https://www.sbfi.admin.ch/sbfi/en/_jcr_content/logo/image.imagespooler.png/1493119032540/logo.png
-    :target: https://www.sbfi.admin.ch/sbfi/en/home/seri/seri.html
+.. |swiss| image:: https://www.sbfi.admin.ch/images/swiss-logo-flag.svg
+    :target: https://www.sbfi.admin.ch/en
     :height: 40
     :alt: Swiss logo
 

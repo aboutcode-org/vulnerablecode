@@ -190,7 +190,7 @@ def serialize_advisory_exploit(exploit):
 
 def serialize_advisory_metrics(advisory):
     return {
-        "precedence": advisory.precedence,
+        "precedence": str(advisory.precedence),
         "is_curation": advisory.is_curation,
         "exploitability": str(advisory.exploitability),
         "weighted_severity": str(advisory.weighted_severity),

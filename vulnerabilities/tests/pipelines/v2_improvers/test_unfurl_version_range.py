@@ -126,7 +126,7 @@ class TestUnfurlVersionRangePipeline(TestCase):
         self.assertEqual(3, ImpactedPackage.objects.count())
         self.assertEqual(2, impacted_package_qs().count())
 
-    def test_impacted_package_qs_dont_process_empty_vers(self):
+    def test_impacted_package_qs_cutoff_time(self):
         insert_advisory_v2(
             advisory=self.advisory2,
             pipeline_id="test_pipeline_v2",

@@ -100,3 +100,36 @@ def test_to_advisories_missing_fields(pipeline):
     assert advisory.advisory_id == "XSA-None"
     assert advisory.aliases == []
     assert advisory.summary == None
+
+
+# Placeholders as published in xsa.json: a deallocated number has no title or
+# CVE, and a withdrawn advisory only keeps a generic title.
+XSA_WITH_PLACEHOLDERS = [
+    {
+        "xsas": [
+            {"xsa": "79", "public_time": "2013-11-27 13:20", "deallocated": True},
+            {
+                "xsa": "283",
+                "title": "Withdrawn Xen Security Advisory number",
+                "public_time": "2019-02-22 17:42",
+                "withdrawn": True,
+            },
+            {
+                "xsa": "123",
+                "title": "Sample Xen Advisory",
+                "public_time": "2022-09-15 00:00",
+                "cve": ["CVE-2022-12345"],
+            },
+        ]
+    }
+]
+
+
+@patch("vulnerabilities.pipelines.v2_importers.xen_importer.fetch_response")
+def test_deallocated_and_withdrawn_xsas_are_skipped(mock_fetch, pipeline):
+    mock_fetch.return_value.json.return_value = XSA_WITH_PLACEHOLDERS
+
+    advisories = list(pipeline.collect_advisories())
+
+    assert [a.advisory_id for a in advisories] == ["XSA-123"]
+    assert pipeline.advisories_count() == 1

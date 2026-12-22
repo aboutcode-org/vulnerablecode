@@ -3,6 +3,15 @@ Release notes
 
 
 
+Version v40.4.0
+----------------
+
+- fix(ui): skip impacts without package details https://github.com/aboutcode-org/vulnerablecode/pull/2573
+- Track withdrawn advisories and do not associate affected packages with them https://github.com/aboutcode-org/vulnerablecode/pull/2579
+- Use BigAutoField for PackageV2 primary key https://github.com/aboutcode-org/vulnerablecode/pull/2582
+- Make postgres shared memory size configurable https://github.com/aboutcode-org/vulnerablecode/pull/2587
+
+
 Version v40.3.0
 ----------------
 

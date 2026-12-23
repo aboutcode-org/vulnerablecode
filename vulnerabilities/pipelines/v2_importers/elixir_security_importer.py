@@ -120,6 +120,18 @@ class ElixirSecurityImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
 
         affected_packages = []
         if pkg_name:
+            if not constraints:
+                # No patched or unaffected versions listed means no fix is
+                # known and no version is known unaffected, so every version
+                # is affected. An empty range string ("vers:hex/") is
+                # rejected by VersionRange.from_string and the package would
+                # be dropped on round-trip, so use the wildcard range
+                # ("vers:hex/*") instead.
+                self.log(
+                    f"No patched or unaffected versions listed for {pkg_name}; "
+                    "treating all versions as affected"
+                )
+                constraints = [VersionConstraint.from_string(version_class=vrc, string="*")]
             affected_packages.append(
                 AffectedPackageV2(
                     package=PackageURL(type="hex", name=pkg_name),

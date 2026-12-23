@@ -97,10 +97,9 @@ prompt_toolkit==3.0.52
 psycopg2-binary==2.9.11
 ptyprocess==0.7.0
 pure_eval==0.2.3
-py==1.11.0
 pycodestyle==2.8.0
 pycparser==2.21
-Pygments==2.19.2
+Pygments==2.21.0
 pyinstrument==5.1.2
 pytest==9.2.0
 pytest-django==4.5.2

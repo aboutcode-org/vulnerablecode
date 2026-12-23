@@ -39,8 +39,23 @@ class VulnerabilitySearchForm(forms.Form):
 class AdvisorySearchForm(forms.Form):
 
     search = forms.CharField(
-        required=True,
-        widget=forms.TextInput(attrs={"placeholder": "Advisory id or alias such as CVE or GHSA"}),
+        required=False,
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "Advisory id, AVID, or alias such as CVE or GHSA",
+                "class": "input",
+            }
+        ),
+    )
+
+    avid = forms.CharField(
+        required=False,
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "Lookup advisory by AVID such as nvd_importer_v2/CVE-2024-1234",
+                "class": "input",
+            }
+        ),
     )
 
 

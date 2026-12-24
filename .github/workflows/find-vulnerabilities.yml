@@ -5,15 +5,17 @@ on:
   schedule:
     # Run weekly
     - cron: '0 0 * * 0'
-  push:
-    tags:
-      - "v*.*.*"
   pull_request:
     paths:
       - 'setup.cfg'
       - 'requirements*.txt'
       - 'pyproject.toml'
       - '.github/workflows/find-vulnerabilities.yml'
+      
+# Cancel the run of a previous push to the same pull request
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   scan-dependencies:
@@ -35,7 +37,7 @@ jobs:
           persist-credentials: false  # do not keep the token around
 
       - name: Fail on known vulnerabilities
-        uses: aboutcode-org/scancode-action@e834673d293dfe30d5f1d37898d1ae4b9e52af1a  # v1.0.0  
+        uses: aboutcode-org/scancode-action@ea7805fbe60870abd80f6fd994645f646476cde5  # v1.1.0 
         with:
           pipelines: "inspect_packages:StaticResolver,find_vulnerabilities"
           check-compliance: true

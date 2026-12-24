@@ -28,8 +28,7 @@ def mock_vcs_response(tmp_path):
     packages_dir.mkdir(parents=True)
 
     advisory_file = packages_dir / "CVE-2022-9999.yml"
-    advisory_file.write_text(
-        """
+    advisory_file.write_text("""
         cve: "2022-9999"
         package: "plug"
         description: "Cross-site scripting vulnerability in plug < 1.11.1"
@@ -39,8 +38,7 @@ def mock_vcs_response(tmp_path):
           - "< 1.0.0"
         disclosure_date: "2022-12-01"
         link: "https://github.com/plug/plug/security/advisories/GHSA-xxxx-yyyy"
-        """
-    )
+        """)
 
     mock = MagicMock()
     mock.dest_dir = str(repo_dir)

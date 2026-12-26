@@ -56,7 +56,7 @@ class GitHubAPIImporterPipeline(VulnerableCodeBaseImporterPipeline):
         "RUBYGEMS": "gem",
         "NPM": "npm",
         "RUST": "cargo",
-        # "GO": "golang",
+        "GO": "golang",
     }
 
     def advisories_count(self):
@@ -79,7 +79,7 @@ class GitHubAPIImporterPipeline(VulnerableCodeBaseImporterPipeline):
         # TODO: We will try to gather more info from GH API
         # Check https://github.com/nexB/vulnerablecode/issues/1039#issuecomment-1366458885
         # Check https://github.com/nexB/vulnerablecode/issues/645
-        # set of all possible values of first '%s' = {'MAVEN','COMPOSER', 'NUGET', 'RUBYGEMS', 'PYPI', 'NPM', 'RUST'}
+        # set of all possible values of first '%s' = {'MAVEN','COMPOSER', 'NUGET', 'RUBYGEMS', 'PYPI', 'NPM', 'RUST', 'GO'}
         # second '%s' is interesting, it will have the value '' for the first request,
         advisory_query = """
         query{

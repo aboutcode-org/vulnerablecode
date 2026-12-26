@@ -30,9 +30,9 @@ from vulnerabilities.pipelines import VulnerableCodeBaseImporterPipelineV2
 
 class ApacheTomcatImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
     """
-    Apache HTTPD Importer Pipeline
+    Apache Tomcat Importer Pipeline
 
-    This pipeline imports security advisories from the Apache HTTPD project.
+    This pipeline imports security advisories from the Apache Tomcat project.
     """
 
     pipeline_id = "apache_tomcat_importer_v2"
@@ -137,7 +137,7 @@ def to_version_ranges_apache(version_item, fixed_version, self=None):
                 VersionConstraintTuple("<=", version_item_split[-1])
             )
 
-        elif "-" in version_item:
+        elif "-" in version_item and version_item.split("-")[-1][:1].isdigit():
             version_item_split = version_item.split("-")
             affected_constraint_tuple_list.append(
                 VersionConstraintTuple(">=", version_item_split[0])
@@ -207,7 +207,7 @@ def to_version_ranges_maven(version_item, fixed_version):
                 )
             )
 
-        elif "-" in version_item:
+        elif "-" in version_item and version_item.split("-")[-1][:1].isdigit():
             version_item_split = version_item.split("-")
 
             constraints.append(

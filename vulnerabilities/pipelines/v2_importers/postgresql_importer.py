@@ -13,6 +13,7 @@ from typing import Iterable
 import requests
 from bs4 import BeautifulSoup
 from packageurl import PackageURL
+from univers.version_constraint import VersionConstraint
 from univers.version_range import GenericVersionRange
 
 from vulnerabilities import severity_systems
@@ -21,6 +22,64 @@ from vulnerabilities.importer import AffectedPackageV2
 from vulnerabilities.importer import ReferenceV2
 from vulnerabilities.importer import VulnerabilitySeverity
 from vulnerabilities.pipelines import VulnerableCodeBaseImporterPipelineV2
+
+
+def branch_of(version):
+    """
+    Return the PostgreSQL branch of ``version`` as ``(major,)`` for 10 and later
+    or ``(9, minor)`` for older releases, or None if it is not a plain number.
+
+    >>> branch_of("18")
+    (18,)
+    >>> branch_of("9.6.24")
+    (9, 6)
+    >>> branch_of("17.12")
+    (17,)
+    """
+    try:
+        numbers = tuple(int(part) for part in version.split("."))
+    except ValueError:
+        return None
+    if numbers[0] < 10:
+        return numbers[:2] if len(numbers) > 1 else None
+    return numbers[:1]
+
+
+def is_branch(version):
+    """Return True if ``version`` names a whole branch such as 18 or 9.6."""
+    branch = branch_of(version)
+    return branch is not None and len(version.split(".")) == len(branch)
+
+
+def affected_range_from_branches(affected_versions, fixed_versions):
+    """
+    Return a GenericVersionRange for the "Affected" column of the advisory table.
+
+    The column lists branches (``18, 17, 9.6``), not versions, so each branch becomes
+    ``>=branch.0`` up to the fixed version of the same branch, or up to the start of
+    the next branch when that branch has no fix. Items that are not a bare branch
+    are kept as exact versions.
+    """
+    version_class = GenericVersionRange.version_class
+    fixed_by_branch = {branch_of(v): v for v in fixed_versions if branch_of(v)}
+    constraints = []
+    exact_versions = []
+    for item in affected_versions:
+        if not is_branch(item):
+            exact_versions.append(item)
+            continue
+        branch = branch_of(item)
+        if branch in fixed_by_branch:
+            upper = fixed_by_branch[branch]
+        elif len(branch) == 2:
+            upper = f"{branch[0]}.{branch[1] + 1}"
+        else:
+            upper = f"{branch[0] + 1}"
+        constraints.append(VersionConstraint(comparator=">=", version=version_class(item)))
+        constraints.append(VersionConstraint(comparator="<", version=version_class(upper)))
+    if exact_versions:
+        constraints.extend(GenericVersionRange.from_versions(exact_versions).constraints)
+    return GenericVersionRange(constraints=constraints)
 
 
 class PostgreSQLImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
@@ -91,7 +150,7 @@ class PostgreSQLImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
                 else None
             )
             affected_version_range = (
-                GenericVersionRange.from_versions(affected_version_list)
+                affected_range_from_branches(affected_version_list, fixed_version_list)
                 if affected_version_list
                 else None
             )

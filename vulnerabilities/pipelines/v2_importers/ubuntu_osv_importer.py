@@ -7,6 +7,7 @@
 # See https://aboutcode.org for more information about nexB OSS projects.
 #
 
+import logging
 from pathlib import Path
 from typing import Iterable
 
@@ -46,7 +47,15 @@ class UbuntuOSVImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
 
     def clone(self):
         self.log(f"Cloning `{self.repo_url}`")
-        self.vcs_response = fetch_via_vcs(self.repo_url)
+        try:
+            self.vcs_response = fetch_via_vcs(self.repo_url)
+        except Exception as e:
+            msg = (
+                f"Failed to clone `{self.repo_url}` "
+                "(check network connection and available disk space)."
+            )
+            self.log(f"{msg} Error: {e}", level=logging.ERROR)
+            raise RuntimeError(msg) from e
         self.advisories_path = Path(self.vcs_response.dest_dir)
 
     def advisories_count(self):

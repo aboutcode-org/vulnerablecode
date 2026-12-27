@@ -107,7 +107,7 @@ def remove_duplicates(advisory_qs, logger):
     )
 
     logger(f"Removed {deleted_advisories_count} duplicates advisories.")
-    logger(f"Updated content id for {deleted_advisories_count} advisories.")
+    logger(f"Updated content id for {updated_advisories_count} advisories.")
 
 
 def bulk_update_advisories(advisories, fields, logger):

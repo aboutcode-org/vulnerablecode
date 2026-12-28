@@ -14,7 +14,6 @@ import pytest
 from packageurl import PackageURL
 from univers.version_range import DebianVersionRange
 
-from vulnerabilities.importer import AdvisoryData
 from vulnerabilities.importer import AdvisoryDataV2
 from vulnerabilities.importer import AffectedPackageV2
 from vulnerabilities.importer import ReferenceV2
@@ -115,12 +114,28 @@ def test_affected_packages_generation(importer, sample_response):
     advisory = next(importer.collect_advisories())
     affected_packages = advisory.affected_packages
 
-    assert len(affected_packages) == 2
-
-    for pkg in affected_packages:
-        assert isinstance(pkg, AffectedPackageV2)
-        assert isinstance(pkg.package, PackageURL)
-        assert isinstance(pkg.fixed_version_range, DebianVersionRange)
+    assert affected_packages == [
+        AffectedPackageV2(
+            package=PackageURL(
+                type="deb",
+                namespace="debian",
+                name="openssl",
+                qualifiers={"distro": "bullseye"},
+            ),
+            affected_version_range=DebianVersionRange.from_string("vers:deb/<1.1.1k-2"),
+            fixed_version_range=DebianVersionRange.from_string("vers:deb/1.1.1k-2"),
+        ),
+        AffectedPackageV2(
+            package=PackageURL(
+                type="deb",
+                namespace="debian",
+                name="openssl",
+                qualifiers={"distro": "bookworm"},
+            ),
+            affected_version_range=DebianVersionRange.from_string("vers:deb/1.1.1l-1"),
+            fixed_version_range=None,
+        ),
+    ]
 
 
 def test_debian_bug_reference(importer, sample_response):
@@ -135,3 +150,113 @@ def test_debian_bug_reference(importer, sample_response):
     assert isinstance(ref, ReferenceV2)
     assert ref.reference_id == "123456"
     assert "bugs.debian.org" in ref.url
+
+
+def test_affected_packages_per_release(importer):
+    records = {
+        "CVE-2026-107493": {
+            "releases": {
+                "bookworm": {
+                    "status": "open",
+                    "repositories": {
+                        "bookworm": "3.0.20-1~deb12u2",
+                        "bookworm-security": "3.0.22-1~deb12u2",
+                    },
+                    "urgency": "not yet assigned",
+                },
+                "forky": {
+                    "status": "resolved",
+                    "repositories": {
+                        "forky": "3.6.5-2",
+                    },
+                    "fixed_version": "3.6.5-2",
+                    "urgency": "not yet assigned",
+                },
+                "sid": {
+                    "status": "resolved",
+                    "repositories": {
+                        "sid": "3.6.5-2",
+                    },
+                    "fixed_version": "3.6.5-2",
+                    "urgency": "not yet assigned",
+                },
+                "trixie": {
+                    "status": "resolved",
+                    "repositories": {
+                        "trixie": "3.5.9-1~deb13u1",
+                        "trixie-security": "3.5.10-1~deb13u1",
+                    },
+                    "fixed_version": "3.5.10-1~deb13u1",
+                    "urgency": "not yet assigned",
+                },
+            }
+        }
+    }
+
+    advisory = next(importer.parse("openssl", records))
+    expected = [
+        AffectedPackageV2(
+            package=PackageURL(
+                type="deb",
+                namespace="debian",
+                name="openssl",
+                qualifiers={"distro": "bookworm"},
+            ),
+            affected_version_range=DebianVersionRange.from_string(
+                "vers:deb/3.0.20-1~deb12u2|3.0.22-1~deb12u2"
+            ),
+            fixed_version_range=None,
+        ),
+        AffectedPackageV2(
+            package=PackageURL(
+                type="deb",
+                namespace="debian",
+                name="openssl",
+                qualifiers={"distro": "forky"},
+            ),
+            affected_version_range=DebianVersionRange.from_string("vers:deb/<3.6.5-2"),
+            fixed_version_range=DebianVersionRange.from_string("vers:deb/3.6.5-2"),
+        ),
+        AffectedPackageV2(
+            package=PackageURL(
+                type="deb",
+                namespace="debian",
+                name="openssl",
+                qualifiers={"distro": "sid"},
+            ),
+            affected_version_range=DebianVersionRange.from_string("vers:deb/<3.6.5-2"),
+            fixed_version_range=DebianVersionRange.from_string("vers:deb/3.6.5-2"),
+        ),
+        AffectedPackageV2(
+            package=PackageURL(
+                type="deb",
+                namespace="debian",
+                name="openssl",
+                qualifiers={"distro": "trixie"},
+            ),
+            affected_version_range=DebianVersionRange.from_string("vers:deb/<3.5.10-1~deb13u1"),
+            fixed_version_range=DebianVersionRange.from_string("vers:deb/3.5.10-1~deb13u1"),
+        ),
+    ]
+
+    assert advisory.affected_packages == expected
+
+
+def test_not_affected_release_is_skipped(importer):
+    records = {
+        "CVE-2012-0833": {
+            "releases": {
+                "trixie": {
+                    "status": "resolved",
+                    "repositories": {
+                        "trixie": "3.1.2+dfsg1-1+deb13u1",
+                    },
+                    "fixed_version": "0",
+                    "urgency": "unimportant",
+                }
+            }
+        }
+    }
+
+    advisory = next(importer.parse("389-ds-base", records))
+    assert advisory.affected_packages == []

@@ -12,7 +12,6 @@ import urllib.parse as urlparse
 import requests
 from bs4 import BeautifulSoup
 from packageurl import PackageURL
-from univers.version_range import GenericVersionRange
 from univers.versions import GenericVersion
 
 from vulnerabilities import severity_systems
@@ -21,6 +20,7 @@ from vulnerabilities.importer import AffectedPackage
 from vulnerabilities.importer import Importer
 from vulnerabilities.importer import Reference
 from vulnerabilities.importer import VulnerabilitySeverity
+from vulnerabilities.pipelines.v2_importers.postgresql_importer import build_affected_version_range
 
 
 class PostgreSQLImporter(Importer):
@@ -61,8 +61,13 @@ def to_advisories(data):
             pkg_qualifiers = {"os": "windows"}
 
         affected_packages = []
-        affected_version_list = affected_col.text.split(",")
-        fixed_version_list = fixed_col.text.split(",")
+        affected_version_list = [v.strip() for v in affected_col.text.split(",") if v.strip()]
+        fixed_version_list = [v.strip() for v in fixed_col.text.split(",") if v.strip()]
+        # Same per-branch ranges as postgresql_importer_v2: ">=12.0|<12.3".
+        affected_version_range = build_affected_version_range(
+            affected_version_list,
+            fixed_version_list,
+        )
 
         if fixed_version_list:
             for fixed_version in fixed_version_list:
@@ -74,15 +79,11 @@ def to_advisories(data):
                             type="generic",
                             qualifiers=pkg_qualifiers,
                         ),
-                        affected_version_range=(
-                            GenericVersionRange.from_versions(affected_version_list)
-                            if affected_version_list
-                            else None
-                        ),
-                        fixed_version=GenericVersion(fixed_version) if fixed_version else None,
+                        affected_version_range=affected_version_range,
+                        fixed_version=GenericVersion(fixed_version),
                     )
                 )
-        elif affected_version_list:
+        elif affected_version_range:
             affected_packages.append(
                 AffectedPackage(
                     package=PackageURL(
@@ -91,7 +92,7 @@ def to_advisories(data):
                         type="generic",
                         qualifiers=pkg_qualifiers,
                     ),
-                    affected_version_range=GenericVersionRange.from_versions(affected_version_list),
+                    affected_version_range=affected_version_range,
                 )
             )
         cve_id = ""

@@ -174,3 +174,15 @@ def test_old_9_x_branch_with_a_fix_and_unfixed_branch(mock_get, importer):
     assert SemverVersion("9.5.24") in range_
     assert SemverVersion("10.12") in range_
     assert SemverVersion("10.13") not in range_
+
+
+@pytest.mark.parametrize("fixed", ["17.2, 17.3", "17.3, 17.2"])
+@patch("vulnerabilities.pipelines.v2_importers.postgresql_importer.requests.get")
+def test_earliest_fix_of_a_branch_ends_the_range(mock_get, fixed, importer):
+    html = HTML_BRANCH_ADVISORY.replace("18, 17, 16, 15", "17").replace(
+        "18.7, 17.12, 16.16, 15.20", fixed
+    )
+    mock_get.return_value.content = html.encode("utf-8")
+    range_ = list(importer.collect_advisories())[0].affected_packages[0].affected_version_range
+
+    assert str(range_) == "vers:generic/>=17.0.0|<17.2.0"

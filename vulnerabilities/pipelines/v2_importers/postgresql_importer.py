@@ -61,7 +61,16 @@ def affected_range_from_branches(affected_versions, fixed_versions):
     are kept as exact versions.
     """
     version_class = GenericVersionRange.version_class
-    fixed_by_branch = {branch_of(v): v for v in fixed_versions if branch_of(v)}
+    # Keep the earliest fix per branch so the result does not depend on the column order.
+    fixed_by_branch = {}
+    for fixed in fixed_versions:
+        branch = branch_of(fixed)
+        if not branch:
+            continue
+        current = fixed_by_branch.get(branch)
+        if current is None or version_class(fixed) < version_class(current):
+            fixed_by_branch[branch] = fixed
+
     constraints = []
     exact_versions = []
     for item in affected_versions:

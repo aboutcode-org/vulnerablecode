@@ -14,7 +14,9 @@ from typing import Iterable
 from typing import Mapping
 
 from packageurl import PackageURL
+from univers.version_constraint import VersionConstraint
 from univers.version_range import DebianVersionRange
+from univers.versions import DebianVersion
 
 from vulnerabilities.importer import AdvisoryData
 from vulnerabilities.importer import AdvisoryDataV2
@@ -24,7 +26,6 @@ from vulnerabilities.pipelines import VulnerableCodeBaseImporterPipelineV2
 from vulnerabilities.utils import create_weaknesses_list
 from vulnerabilities.utils import dedupe
 from vulnerabilities.utils import fetch_response
-from vulnerabilities.utils import get_item
 
 
 class DebianImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
@@ -113,16 +114,21 @@ class DebianImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
             yield from self.parse(pkg_name, records)
 
     def parse(self, pkg_name: str, records: Mapping[str, Any]) -> Iterable[AdvisoryData]:
-
         for record_identifier, record in records.items():
-            affected_versions = []
-            fixed_versions = []
+            affected_packages = []
 
             releases = record["releases"].items()
             for release_name, release_record in releases:
-                version = get_item(release_record, "repositories", release_name)
+                fixed_version = release_record.get("fixed_version")
+                # Debian uses "0" to mark releases that were never affected.
+                if fixed_version == "0":
+                    continue
 
-                if not version:
+                repositories = release_record.get("repositories") or {}
+                repository_versions = dedupe(
+                    [version for version in repositories.values() if version]
+                )
+                if not repository_versions:
                     self.log(
                         f"Version not found for {release_name} in {record} in package {pkg_name}"
                     )
@@ -135,34 +141,35 @@ class DebianImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
                     qualifiers={"distro": release_name},
                 )
 
-                if release_record.get("status", "") == "resolved":
-                    fixed_versions.append(version)
-                else:
-                    affected_versions.append(version)
+                is_resolved = release_record.get("status") == "resolved"
 
-                if release_record.get("fixed_version"):
-                    fixed_versions.append(release_record["fixed_version"])
+                if is_resolved:
+                    affected_version_range = DebianVersionRange(
+                        constraints=[
+                            VersionConstraint(
+                                comparator="<",
+                                version=DebianVersion(fixed_version),
+                            )
+                        ]
+                    )
+                    fixed_version_range = DebianVersionRange.from_versions([fixed_version])
+                else:
+                    affected_version_range = DebianVersionRange.from_versions(repository_versions)
+                    fixed_version_range = None
+
+                affected_packages.append(
+                    AffectedPackageV2(
+                        package=purl,
+                        affected_version_range=affected_version_range,
+                        fixed_version_range=fixed_version_range,
+                    )
+                )
 
             references = []
             debianbug = record.get("debianbug")
             if debianbug:
                 bug_url = f"https://bugs.debian.org/cgi-bin/bugreport.cgi?bug={debianbug}"
                 references.append(ReferenceV2(url=bug_url, reference_id=str(debianbug)))
-            affected_versions = dedupe(affected_versions)
-            fixed_versions = dedupe(fixed_versions)
-            if affected_versions:
-                affected_version_range = DebianVersionRange.from_versions(affected_versions)
-            else:
-                affected_version_range = None
-            affected_packages = []
-            for fixed_version in fixed_versions:
-                affected_packages.append(
-                    AffectedPackageV2(
-                        package=purl,
-                        affected_version_range=affected_version_range,
-                        fixed_version_range=DebianVersionRange.from_versions([fixed_version]),
-                    )
-                )
             weaknesses = get_cwe_from_debian_advisory(record)
 
             yield AdvisoryDataV2(

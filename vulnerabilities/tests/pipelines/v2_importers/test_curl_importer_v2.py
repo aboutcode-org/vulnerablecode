@@ -87,7 +87,8 @@ def test_collect_advisories(mock_fetch, pipeline):
     # Severity
     severity = advisory.severities[0]
     assert severity.value == "High"
-    assert severity.system.identifier == "cvssv3.1"
+    # curl's own textual rating, not a CVSS score
+    assert severity.system.identifier == "generic_textual"
 
 
 def test_parse_curl_advisory_minimal():

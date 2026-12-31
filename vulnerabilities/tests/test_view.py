@@ -18,6 +18,8 @@ from django.urls import reverse
 from packageurl import PackageURL
 from univers import versions
 
+from vulnerabilities.models import AdvisoryAlias
+from vulnerabilities.models import AdvisoryV2
 from vulnerabilities.models import AffectedByPackageRelatedVulnerability
 from vulnerabilities.models import Alias
 from vulnerabilities.models import FixingPackageRelatedVulnerability
@@ -379,3 +381,109 @@ class ThrottleTestCase(TestCase):
             HTTP_USER_AGENT="test-agent",
         )
         assert response.status_code == 429
+
+
+class AdvisorySearchV2TestCase(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = Client()
+        session = self.client.session
+        session["altcha_verified_at"] = time.time()
+        session.save()
+
+        self.cve_alias = AdvisoryAlias.objects.create(alias="CVE-2024-9999")
+        self.other_alias = AdvisoryAlias.objects.create(alias="GHSA-aaaa-bbbb-cccc")
+
+        self.nvd_old = AdvisoryV2.objects.create(
+            datasource_id="nvd",
+            pipeline_id="nvd_importer_v2",
+            advisory_id="CVE-2024-9999",
+            avid="nvd_importer_v2/CVE-2024-9999",
+            unique_content_id="1" * 64,
+            url="https://nvd.nist.gov/vuln/detail/CVE-2024-9999",
+            summary="Historical version should not appear in search.",
+            is_latest=False,
+        )
+        self.nvd_old.aliases.add(self.cve_alias)
+
+        self.nvd_latest = AdvisoryV2.objects.create(
+            datasource_id="nvd",
+            pipeline_id="nvd_importer_v2",
+            advisory_id="CVE-2024-9999",
+            avid="nvd_importer_v2/CVE-2024-9999",
+            unique_content_id="2" * 64,
+            url="https://nvd.nist.gov/vuln/detail/CVE-2024-9999",
+            summary="Latest NVD advisory summary.",
+            is_latest=True,
+        )
+        self.nvd_latest.aliases.add(self.cve_alias)
+
+        self.ghsa_latest = AdvisoryV2.objects.create(
+            datasource_id="github",
+            pipeline_id="github_importer_v2",
+            advisory_id="GHSA-aaaa-bbbb-cccc",
+            avid="github_importer_v2/GHSA-aaaa-bbbb-cccc",
+            unique_content_id="3" * 64,
+            url="https://github.com/advisories/GHSA-aaaa-bbbb-cccc",
+            summary="Latest GitHub advisory summary.",
+            is_latest=True,
+        )
+        self.ghsa_latest.aliases.add(self.cve_alias, self.other_alias)
+
+    def test_home_page_includes_advisory_search_box(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse("advisory_search"))
+        self.assertContains(response, "Search for advisories")
+
+    def test_advisory_v2_queryset_search_matches_latest_only(self):
+        self.assertEqual(list(AdvisoryV2.objects.search("")), [])
+        self.assertEqual(list(AdvisoryV2.objects.search("   ")), [])
+
+        avid_results = list(AdvisoryV2.objects.search("nvd_importer_v2/CVE-2024-9999"))
+        self.assertEqual(avid_results, [self.nvd_latest])
+
+        alias_results = list(AdvisoryV2.objects.search("CVE-2024-9999"))
+        self.assertEqual(alias_results, [self.ghsa_latest, self.nvd_latest])
+        self.assertNotIn(self.nvd_old, alias_results)
+
+        partial_results = list(AdvisoryV2.objects.search("ghsa-aaaa"))
+        self.assertEqual(partial_results, [self.ghsa_latest])
+
+    def test_advisory_search_view_empty_query(self):
+        response = self.client.get(reverse("advisory_search"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "No advisory found.")
+
+    def test_advisory_search_view_by_alias_and_advisory_id(self):
+        response = self.client.get(reverse("advisory_search"), {"search": "CVE-2024-9999"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "2 results")
+        self.assertContains(response, "nvd_importer_v2/CVE-2024-9999")
+        self.assertContains(response, "github_importer_v2/GHSA-aaaa-bbbb-cccc")
+        self.assertContains(response, "Latest NVD advisory summary.")
+        self.assertNotContains(response, "Historical version should not appear in search.")
+
+    def test_advisory_search_view_no_results(self):
+        response = self.client.get(reverse("advisory_search"), {"search": "CVE-9999-0000"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "0 results")
+        self.assertContains(response, "No advisory found.")
+
+    def test_advisory_lookup_redirects_to_detail_or_shows_empty(self):
+        response = self.client.get(
+            reverse("advisory_search"),
+            {"avid": "nvd_importer_v2/CVE-2024-9999"},
+        )
+        self.assertRedirects(
+            response,
+            self.nvd_latest.get_absolute_url(),
+            fetch_redirect_response=False,
+        )
+
+        missing_response = self.client.get(
+            reverse("advisory_search"),
+            {"avid": "nvd_importer_v2/CVE-9999-0000"},
+        )
+        self.assertEqual(missing_response.status_code, 200)
+        self.assertContains(missing_response, "No advisory found.")

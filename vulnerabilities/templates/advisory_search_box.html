@@ -1,0 +1,101 @@
+{% load widget_tweaks %}
+<article class='panel is-info pt-4'>
+    <div class='panel-heading py-2 is-size-6'>
+        Search for advisories
+        <div class="dropdown is-hoverable has-text-weight-normal">
+            <div class="dropdown-trigger">
+                <i class="fa fa-question-circle ml-2"></i>
+            </div>
+            <div class="dropdown-menu dropdown-instructions-width" id="advisory-dropdown-menu" role="menu">
+                <div class="dropdown-content dropdown-instructions-box-shadow">
+                    <div class="dropdown-item">
+                        <div>
+                            Search for advisories by <strong>advisory id</strong> (such as <strong>PYSEC-2020-2233</strong>),
+                            by <strong>alias</strong> (such as <strong>CVE-2009-3898</strong> or <strong>GHSA-2qrg-x229-3v8q</strong>),
+                            or switch to <strong>Lookup</strong> to open an exact <strong>AVID</strong> (such as <strong>nvd_importer_v2/CVE-2024-1234</strong>).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="panel-block">
+        <div class="pb-3 width-100-pct">
+            <form
+                action="{% url 'advisory_search' %}"
+                method="get"
+                name="advisory_search_form"
+            >
+                <div class="field has-addons mt-3">
+                    <div class="control">
+                        <div class="select">
+                            <select id="advisory-search-mode" aria-label="Advisory query mode">
+                                <option value="search">Search</option>
+                                <option value="lookup">Lookup</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="control width-100-pct" id="advisory-search-container">
+                        {{ advisory_search_form.search|add_class:"input" }}
+                    </div>
+                    <div class="control width-100-pct" id="advisory-lookup-container" style="display: none;">
+                        {{ advisory_search_form.avid|add_class:"input" }}
+                    </div>
+                    <div class="control">
+                        <button class="button is-link" type="submit" id="submit_advisory">
+                            Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</article>
+<script>
+    (function () {
+        const mode = document.getElementById("advisory-search-mode");
+        const searchContainer = document.getElementById("advisory-search-container");
+        const lookupContainer = document.getElementById("advisory-lookup-container");
+        const submitButton = document.getElementById("submit_advisory");
+        if (!mode || !searchContainer || !lookupContainer || !submitButton) {
+            return;
+        }
+
+        const searchInput = searchContainer.querySelector("input");
+        const lookupInput = lookupContainer.querySelector("input");
+        const params = new URLSearchParams(window.location.search);
+        const searchParam = (params.get("search") || "").trim();
+        const avidParam = (params.get("avid") || "").trim();
+
+        if (!searchParam && avidParam) {
+            mode.value = "lookup";
+        }
+
+        function syncMode(clearInactive) {
+            if (mode.value === "lookup") {
+                searchContainer.style.display = "none";
+                lookupContainer.style.display = "";
+                searchInput.disabled = true;
+                lookupInput.disabled = false;
+                if (clearInactive) {
+                    searchInput.value = "";
+                }
+                submitButton.textContent = "Lookup";
+            } else {
+                searchContainer.style.display = "";
+                lookupContainer.style.display = "none";
+                lookupInput.disabled = true;
+                searchInput.disabled = false;
+                if (clearInactive) {
+                    lookupInput.value = "";
+                }
+                submitButton.textContent = "Search";
+            }
+        }
+
+        mode.addEventListener("change", function () {
+            syncMode(true);
+        });
+        syncMode(false);
+    })();
+</script>

@@ -27,6 +27,7 @@ from vulnerabilities.views import AdvisoryMitigationCurationView
 from vulnerabilities.views import AdvisoryPackageCommitPatchDetails
 from vulnerabilities.views import AdvisoryPackageCurationView
 from vulnerabilities.views import AdvisoryPackagesDetails
+from vulnerabilities.views import AdvisorySearchV2
 from vulnerabilities.views import AdvisorySeverityCurationView
 from vulnerabilities.views import AdvisoryToDoListView
 from vulnerabilities.views import AdvisoryWeaknessCurationView
@@ -113,6 +114,11 @@ urlpatterns = [
         "pipelines/<str:pipeline_id>/run/<uuid:run_id>/",
         PipelineRunDetailView.as_view(),
         name="run-details",
+    ),
+    path(
+        "advisories/search/",
+        AdvisorySearchV2.as_view(),
+        name="advisory_search",
     ),
     path(
         "advisories/packages/<path:avid>",

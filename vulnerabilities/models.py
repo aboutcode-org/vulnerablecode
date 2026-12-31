@@ -3940,6 +3940,9 @@ PackageV2._meta.get_field("plain_package_url").register_lookup(CaseInsensitiveIn
 
 
 class ImpactedPackageAffecting(models.Model):
+
+    id = models.BigAutoField(primary_key=True)
+
     impacted_package = models.ForeignKey(
         ImpactedPackage,
         on_delete=models.CASCADE,
@@ -3961,6 +3964,9 @@ class ImpactedPackageAffecting(models.Model):
 
 
 class ImpactedPackageFixedBy(models.Model):
+
+    id = models.BigAutoField(primary_key=True)
+
     impacted_package = models.ForeignKey(
         ImpactedPackage,
         on_delete=models.CASCADE,

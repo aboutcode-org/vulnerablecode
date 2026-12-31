@@ -1,0 +1,23 @@
+ignored_patterns:
+  # VulnerableCode / Python
+  - '*/tests/*'
+  - 'docs/*'
+  - 'etc/*'
+  - '*/__pycache__/*'
+  - '*.pyc'
+  - '*.so'
+  - '*.so.*'
+  - '*.opq'
+  - '*/site-packages/*.py'
+  - '*/usr/local/lib/python3.*/*.py'
+  - '*/tzdata/*'
+  - '*/pytz/zoneinfo/*'
+  - '*/locale/*'
+
+  # Debian OS base image
+  - '*/usr/share/*'
+  - '*/usr/lib/*'
+  - '*/usr/bin/*'
+  - '*/usr/sbin/*'
+  - '*/etc/ssl/certs/*'
+  - '*/var/lib/dpkg/info/*'

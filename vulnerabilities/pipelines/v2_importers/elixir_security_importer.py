@@ -119,12 +119,16 @@ class ElixirSecurityImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
             )
 
         affected_packages = []
-        if pkg_name:
+        if pkg_name and constraints:
             affected_packages.append(
                 AffectedPackageV2(
                     package=PackageURL(type="hex", name=pkg_name),
                     affected_version_range=HexVersionRange(constraints=constraints),
                 )
+            )
+        elif pkg_name:
+            self.log(
+                f"Skipping package {pkg_name!r} in {advisory_id}: no patched or unaffected versions"
             )
 
         date_published = None

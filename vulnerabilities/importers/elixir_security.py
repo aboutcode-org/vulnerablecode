@@ -90,7 +90,7 @@ class ElixirSecurityImporter(Importer):
                 VersionConstraint.from_string(version_class=vrc, string=version).invert()
             )
 
-        if pkg_name:
+        if pkg_name and constraints:
             affected_packages.append(
                 AffectedPackage(
                     package=PackageURL(

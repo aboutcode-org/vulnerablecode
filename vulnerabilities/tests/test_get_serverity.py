@@ -2,8 +2,13 @@ import pytest
 from cvss.exceptions import CVSS2MalformedError
 from cvss.exceptions import CVSS3MalformedError
 
+from vulnerabilities.severity_systems import CVSS31_QUALITY
 from vulnerabilities.severity_systems import CVSSV2
 from vulnerabilities.severity_systems import CVSSV3
+from vulnerabilities.severity_systems import EPSS
+from vulnerabilities.severity_systems import GENERIC
+from vulnerabilities.severity_systems import REDHAT_BUGZILLA
+from vulnerabilities.severity_systems import SSVC
 from vulnerabilities.templatetags.show_cvss import cvss_printer
 
 
@@ -98,3 +103,30 @@ def test_cvss_printer():
         "<p class='has-text-grey mb-2'>medium</p>"
         "<p class='has-text-grey mb-2'>low</p>"
     )
+
+
+@pytest.mark.parametrize(
+    "scoring_system, scoring_elements",
+    [
+        (GENERIC, "HIGH"),
+        (REDHAT_BUGZILLA, "important"),
+        (CVSS31_QUALITY, "HIGH"),
+        (EPSS, "0.95"),
+    ],
+)
+def test_unimplemented_scoring_system_raises_not_implemented_error(
+    scoring_system, scoring_elements
+):
+    with pytest.raises(NotImplementedError):
+        scoring_system.get(scoring_elements)
+
+    with pytest.raises(NotImplementedError):
+        scoring_system.compute(scoring_elements)
+
+
+def test_ssvc_scoring_system_compute_raises_and_get_returns_vector():
+    vector = "SSVCv2/E:A/A:Y/T:T/P:M/2024-01-01T00:00:00Z/"
+    assert SSVC.get(vector) == {"version": "ssvc", "vectorString": vector}
+
+    with pytest.raises(NotImplementedError):
+        SSVC.compute(vector)

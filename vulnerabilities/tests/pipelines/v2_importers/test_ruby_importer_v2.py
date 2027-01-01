@@ -21,6 +21,7 @@ TEST_DATA = Path(__file__).parent.parent.parent / "test_data" / "ruby-v2"
 TEST_CVE_FILES = [
     TEST_DATA / "gems/CVE-2020-5257.yml",
     TEST_DATA / "gems/CVE-2024-6531.yml",
+    TEST_DATA / "rubies/CVE-2010-1330.yml",
     TEST_DATA / "rubies/CVE-2011-2686.yml",
     TEST_DATA / "rubies/CVE-2022-25857.yml",
 ]

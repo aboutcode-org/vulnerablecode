@@ -95,6 +95,15 @@ class MattermostImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
                     name=MM_REPO.get(platform),
                 )
 
+                # Newer entries hold the list as a JSON string: '["12.0","11.11.1"]'
+                if isinstance(fixed_versions, str) and fixed_versions.startswith("["):
+                    try:
+                        fixed_versions = json.loads(fixed_versions)
+                    except json.JSONDecodeError:
+                        self.log(
+                            f"Invalid fix_versions '{fixed_versions}' for advisory '{advisory_id}'"
+                        )
+
                 if isinstance(fixed_versions, list):
                     fixed_versions = [v for v in fixed_versions if v and v.strip()]
                     fixed_versions = [v.lstrip("v") for v in fixed_versions]

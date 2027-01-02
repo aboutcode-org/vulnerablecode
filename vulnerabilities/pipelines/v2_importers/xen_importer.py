@@ -72,7 +72,9 @@ class XenImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
 
     def advisories_count(self) -> int:
         data = self.get_xsa_data()
-        return len(data[0].get("xsas", [])) if data else 0
+        if not data:
+            return 0
+        return sum(1 for xsa in data[0].get("xsas", []) if not is_placeholder(xsa))
 
     def collect_advisories(self) -> Iterable[AdvisoryDataV2]:
         data = self.get_xsa_data()
@@ -80,6 +82,8 @@ class XenImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
             return
 
         for xsa in data[0].get("xsas", []):
+            if is_placeholder(xsa):
+                continue
             yield from self.to_advisories(xsa)
 
     def to_advisories(self, xsa) -> Iterable[AdvisoryDataV2]:
@@ -103,3 +107,18 @@ class XenImporterPipeline(VulnerableCodeBaseImporterPipelineV2):
             date_published=parser.parse(date_published),
             original_advisory_text=json.dumps(xsa, indent=2, ensure_ascii=False),
         )
+
+
+def is_placeholder(xsa) -> bool:
+    """
+    Return True for an xsa.json entry that carries no advisory: a deallocated
+    number (only an id and a date) or a withdrawn advisory.
+
+    >>> is_placeholder({"xsa": "79", "deallocated": True})
+    True
+    >>> is_placeholder({"xsa": "283", "withdrawn": True, "title": "Withdrawn"})
+    True
+    >>> is_placeholder({"xsa": "123", "title": "Sample"})
+    False
+    """
+    return bool(xsa.get("deallocated") or xsa.get("withdrawn"))
